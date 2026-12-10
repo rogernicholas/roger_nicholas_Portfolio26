@@ -19,6 +19,7 @@
   /* type: Bricolage Grotesque for titles and navigation, Fragment Mono for text */
   --f-display: "Bricolage Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --f-text: "Fragment Mono", "SFMono-Regular", Menlo, Consolas, monospace;
+  --f-script: "Cedarville Cursive", cursive;   /* home side phrases */
   --t-hero: clamp(4rem, 6vw, 8.4rem);    /* footer line, project page title */
   --t-title: clamp(3.4rem, 4.4vw, 5.6rem); /* section titles, menu */
   --t-item: clamp(2.2rem, 2.2vw, 3rem);  /* project titles in the grid */
@@ -351,9 +352,8 @@ body::before { /* paints the band above the sticky header on phones */
 }
 /* short phrases either side of the text */
 .aside {
-  font-family: var(--f-text);
-  font-size: var(--t-nav);
-  font-style: italic;
+  font-family: var(--f-script);
+  font-size: var(--t-item);
   color: var(--ink);
 }
 @media (max-width: 1100px) { .about { gap: var(--s-4); } }
