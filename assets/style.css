@@ -351,10 +351,10 @@ body::before { /* paints the band above the sticky header on phones */
 }
 /* short phrases either side of the text */
 .aside {
-  font-family: var(--f-display);
+  font-family: var(--f-text);
   font-size: var(--t-nav);
-  font-weight: 500;
-  color: var(--accent);
+  font-style: italic;
+  color: var(--ink);
 }
 @media (max-width: 1100px) { .about { gap: var(--s-4); } }
 @media (max-width: 820px) {
