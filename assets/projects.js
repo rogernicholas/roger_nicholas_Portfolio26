@@ -1,18 +1,22 @@
 // Projects come from content/projects.json, newest first. The home page lays them
-// out side by side in rows with a field filter above; project.html#<slug> shows
-// one project expanded.
+// out side by side in rows with a field filter above; projects/<slug>.html
+// (made by tools/build.py) shows one project expanded.
 (function () {
   var list = document.getElementById('project-list');
   var page = document.getElementById('project-page');
   if (!list && !page) return;
   var el = Site.el;
 
-  function link(p) { return 'project.html#' + p.slug; }
+  function link(p) { return Site.url('projects/' + p.slug + '.html'); }
 
-  // "2026 · Film", plus the kind on the project page; any part may be missing
+  // "2026 · Film", plus the kind on the project page; any part may be missing.
+  // The field is left out where the kind already says it ("Short film").
   function meta(p, withKind) {
     var parts = [p.year, p.field];
-    if (withKind) parts.push(p.kind);
+    if (withKind && p.kind) {
+      if (p.field && p.kind.toLowerCase().indexOf(p.field.toLowerCase()) !== -1) parts.pop();
+      parts.push(p.kind);
+    }
     return el('p', 'meta label', parts.filter(Boolean).join(' · '));
   }
 
@@ -48,7 +52,7 @@
   // sent), "All …" shows the projects of the same field only
   function backLink(text, cls, field) {
     var a = el('a', cls, text);
-    a.href = 'home.html' + (field ? '?field=' + encodeURIComponent(field) : '') + '#projects';
+    a.href = Site.url('home.html' + (field ? '?field=' + encodeURIComponent(field) : '') + '#projects');
     a.addEventListener('click', function (e) {
       var s = spot();
       if (!s || e.button !== 0 || e.metaKey || e.ctrlKey || e.shiftKey || e.altKey) return;
@@ -164,11 +168,14 @@
   // image is. Every image in a row shares one height.
   function tile(p) {
     var img = (p.images || [])[0];
-    var r = Site.ratio(img && img.ratio);
+    // a very tall picture (a phone screen) is shown cropped to 3:4 here, so it
+    // doesn't squeeze its project into a sliver
+    var r = Math.max(0.75, Site.ratio(img && img.ratio));
     var a = el('a', 'tile');
     a.href = link(p);
-    a.style.flex = r + ' 1 0';
-    a.appendChild(Site.shot(img));
+    var shot = Site.shot(img);
+    shot.style.setProperty('--ratio', String(r));
+    a.appendChild(shot);
     var text = el('div', 'tile-text');
     text.appendChild(meta(p));
     var h3 = el('h3');
@@ -206,21 +213,39 @@
     var narrow = w < 640;
     var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 10;
     var gap = narrow ? 0 : 4 * rem; // matches --s-4 between tiles
-    var h = 30 * rem;               // target image height for a row
-    var rows = [], row = [], sum = 0;
-    projects.map(tile).forEach(function (t) {
-      var wouldBe = (sum + t.r) * h + row.length * gap;
-      if (row.length && (narrow || row.length === 3 || wouldBe > w * 1.15)) {
-        rows.push({ items: row, sum: sum });
-        row = []; sum = 0;
+    var h = 30 * rem;               // ideal image height for a row
+    var cap = h * 1.6;              // a row never gets taller than this
+    var tiles = projects.map(tile);
+
+    // Justified rows: every image in a row shares one height and the row runs
+    // exactly from edge to edge. Rows keep the newest-first order and hold one
+    // to three projects; the breaks are chosen so that every row's height stays
+    // as close to the ideal as possible.
+    var minW = 26 * rem;            // narrowest a project may get, for its text
+    var height = function (i, j) { // tiles i..j-1 in one row
+      var sum = 0;
+      for (var k = i; k < j; k++) sum += tiles[k].r;
+      return { sum: sum, h: (w - (j - i - 1) * gap) / sum };
+    };
+    var best = [{ cost: 0, from: -1 }];
+    for (var j = 1; j <= tiles.length; j++) {
+      best[j] = { cost: Infinity, from: j - 1 };
+      for (var i = Math.max(0, j - (narrow ? 1 : 3)); i < j; i++) {
+        var hh = height(i, j).h;
+        var miss = Math.log(Math.min(hh, cap * 1.6) / h);
+        var cost = best[i].cost + miss * miss + (hh > cap ? 4 : 0);
+        for (var k = i; k < j && !narrow; k++) {
+          var tw = tiles[k].r * Math.min(hh, cap);
+          if (tw < minW) cost += 1 + 10 * Math.log(minW / tw);
+        }
+        if (cost < best[j].cost) best[j] = { cost: cost, from: i };
       }
-      row.push(t); sum += t.r;
-    });
-    if (row.length) rows.push({ items: row, sum: sum });
-    // don't leave a lone tile at the end when the row before has room
-    var last = rows[rows.length - 1], prev = rows[rows.length - 2];
-    if (!narrow && prev && last.items.length === 1 && prev.items.length < 3) {
-      prev.items.push(last.items[0]); prev.sum += last.sum; rows.pop();
+    }
+    var rows = [];
+    for (var end = tiles.length; end > 0; end = best[end].from) {
+      var start = best[end].from;
+      var size = height(start, end);
+      rows.unshift({ items: tiles.slice(start, end), sum: size.sum, h: size.h });
     }
 
     list.textContent = '';
@@ -228,13 +253,12 @@
     rows.forEach(function (rw) {
       var line = el('div', 'project-row');
       rw.items.forEach(function (t) {
-        // flex-grow below 1 on a lone tile would leave it short of the full width
-        if (rw.items.length === 1) t.node.style.flex = '1 1 0';
+        t.node.style.flex = (t.r / rw.sum) + ' 1 0'; // shares of the row's width
         line.appendChild(t.node);
       });
-      // a row that can't fill the width keeps a natural size, centred
-      var natural = rw.sum * h + (rw.items.length - 1) * gap;
-      if (!narrow && natural < w * 0.8) line.style.maxWidth = Math.round(natural * 1.15) + 'px';
+      // only a row that would be far too tall (a lone portrait) keeps a
+      // smaller size, centred
+      if (!narrow && rw.h > cap) line.style.maxWidth = Math.round(rw.sum * cap + (rw.items.length - 1) * gap) + 'px';
       list.appendChild(line);
     });
     if (more.length) list.appendChild(renderMore(more));
@@ -242,7 +266,7 @@
   }
 
   function renderPage(projects) {
-    var slug = decodeURIComponent(location.hash.slice(1));
+    var slug = document.documentElement.getAttribute('data-slug') || decodeURIComponent(location.hash.slice(1));
     var k = 0;
     for (var i = 0; i < projects.length; i++) if (projects[i].slug === slug) k = i;
     var p = projects[k];
@@ -324,7 +348,7 @@
       if (p.tech) body.appendChild(el('p', 'tech label', p.tech));
       (p.links || []).forEach(function (l) {
         var a = el('a', 'pill', l.label);
-        a.href = l.url;
+        a.href = Site.url(l.url);
         if (/^https?:/.test(l.url)) { a.target = '_blank'; a.rel = 'noopener'; }
         body.appendChild(a);
       });
@@ -354,7 +378,11 @@
       name(h.querySelector('.meta'), 'meta');
       name(h.querySelector('h1 span'), 'title');
       name(h.querySelector('.summary'), 'summary');
-      name(page.querySelector('.video, .gallery-item .shot'), 'picture');
+      var picture = page.querySelector('.video, .gallery-item .shot');
+      name(picture, 'picture');
+      // the picture arriving from the grid is already on screen: no fade, no wait
+      var still = picture && picture.querySelector('img');
+      if (still) { still.loading = 'eager'; still.classList.remove('loading'); }
       moving = [h, page.querySelector('.gallery-item')];
     }
     Site.reveal(Array.prototype.filter.call(
@@ -365,7 +393,7 @@
   var restore = list ? setupReturn() : null;
 
   // The project page reads the list straight away, while it is still loading,
-  // so it is drawn before its first paint (project.html holds that paint back
+  // so it is drawn before its first paint (the project page holds that paint back
   // until it is). The home page loads it as usual.
   function loadNow(path) {
     try {
@@ -376,7 +404,7 @@
     } catch (e) {}
     return null;
   }
-  var now = page ? loadNow('content/projects.json') : null;
+  var now = page ? loadNow(Site.url('content/projects.json')) : null;
 
   (now ? Promise.resolve(now) : Site.load('content/projects.json'))
     .then(function (data) {

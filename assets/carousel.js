@@ -8,7 +8,7 @@
 
   function figure(w) {
     var fig = el('figure', 'work');
-    fig.appendChild(Site.shot(w));
+    fig.appendChild(Site.shot(w, true));
     var cap = el('figcaption');
     cap.appendChild(el('span', null, w.title || ''));
     if (w.caption) cap.appendChild(document.createTextNode(', ' + w.caption));

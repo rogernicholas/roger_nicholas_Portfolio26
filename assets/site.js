@@ -1,6 +1,13 @@
 // Shared by the home and project pages: small DOM helpers, the image/placeholder
 // box used everywhere, the content loader and the full-screen menu.
 window.Site = (function () {
+  // Pages in a folder (projects/oils.html) set data-root="../" on <html>, so
+  // the content paths, which are written from the site's root, still resolve.
+  var ROOT = document.documentElement.getAttribute('data-root') || '';
+  function url(path) {
+    return !path || /^([a-z]+:|\/|#)/i.test(path) ? path : ROOT + path;
+  }
+
   function el(tag, cls, text) {
     var n = document.createElement(tag);
     if (cls) n.className = cls;
@@ -19,17 +26,32 @@ window.Site = (function () {
   }
 
   // An image from content, or a tinted box of the same shape until it has a src.
-  function shot(img) {
+  // eager: load straight away instead of when it nears the screen (the
+  // carousel, whose pictures slide in from outside the screen)
+  function shot(img, eager) {
     img = img || {};
     var box = el('div', 'shot');
     box.style.setProperty('--ratio', img.ratio || '4 / 5');
     if (img.tone) box.style.setProperty('--tone', img.tone);
     if (img.src) {
       var i = document.createElement('img');
-      i.src = img.src;
+      // a smaller copy for phones and ordinary screens (made by tools/build.py)
+      var full = parseInt(String(img.ratio || '').split('/')[0], 10);
+      if (img.small && full > 1000) {
+        i.srcset = url(img.small) + ' 1000w, ' + url(img.src) + ' ' + full + 'w';
+        i.sizes = '(max-width: 640px) 85vw, 50vw'; // phones: about 3x their width, plenty
+      }
+      i.src = url(img.src);
       i.alt = img.alt || '';
-      i.loading = 'lazy';
+      i.loading = eager ? 'eager' : 'lazy';
       i.decoding = 'async';
+      // fade in once loaded; one already in the cache shows straight away
+      if (!i.complete) {
+        i.classList.add('loading');
+        var shown = function () { i.classList.remove('loading'); };
+        i.addEventListener('load', shown);
+        i.addEventListener('error', shown);
+      }
       // no ratio given: take the shape from the file once it has loaded
       if (!img.ratio) i.addEventListener('load', function () {
         box.style.setProperty('--ratio', i.naturalWidth + ' / ' + i.naturalHeight);
@@ -74,7 +96,7 @@ window.Site = (function () {
   var cache = {};
   function load(path) {
     if (!cache[path]) {
-      cache[path] = fetch(path).then(function (r) {
+      cache[path] = fetch(url(path)).then(function (r) {
         if (!r.ok) throw new Error(path + ' ' + r.status);
         return r.json();
       });
@@ -82,13 +104,34 @@ window.Site = (function () {
     return cache[path];
   }
 
+  // Mark where the visitor is: CV on the CV page, Projects on a project page.
+  var here = location.pathname;
+  var onProject = /\/projects\/[^/]+$|project\.html$/.test(here);
+  var onCv = /cv\.html$/.test(here);
+  document.querySelectorAll('.nav-links a, .menu-main a').forEach(function (a) {
+    var href = a.getAttribute('href') || '';
+    if ((onCv && /cv\.html$/.test(href)) || (onProject && /#projects$/.test(href))) {
+      a.setAttribute('aria-current', 'page');
+    }
+  });
+
   // Menu overlay
   var menu = document.getElementById('menu');
   var openBtn = document.getElementById('menu-open');
   var closeBtn = document.getElementById('menu-close');
   if (menu && openBtn && closeBtn) {
+    var closing = null;
     var setMenu = function (open) {
-      menu.hidden = !open;
+      // fade in and out; hidden only once the fade has finished
+      clearTimeout(closing);
+      if (open) {
+        menu.hidden = false;
+        void menu.offsetWidth;
+        menu.classList.add('open');
+      } else {
+        menu.classList.remove('open');
+        closing = setTimeout(function () { menu.hidden = true; }, 250);
+      }
       openBtn.setAttribute('aria-expanded', String(open));
       document.body.style.overflow = open ? 'hidden' : '';
       (open ? closeBtn : openBtn).focus();
@@ -99,7 +142,7 @@ window.Site = (function () {
       if (e.target.closest('a')) setMenu(false);
     });
     document.addEventListener('keydown', function (e) {
-      if (e.key === 'Escape' && !menu.hidden) setMenu(false);
+      if (e.key === 'Escape' && menu.classList.contains('open')) setMenu(false);
     });
   }
 
@@ -117,7 +160,7 @@ window.Site = (function () {
     };
     window.addEventListener('wheel', function (e) {
       if (e.ctrlKey || Math.abs(e.deltaX) > Math.abs(e.deltaY)) return; // zoom, sideways
-      if (menu && !menu.hidden) return;                                 // menu scrolls itself
+      if (menu && menu.classList.contains('open')) return;                                 // menu scrolls itself
       e.preventDefault();
       if (!running) target = current = window.scrollY;
       var d = e.deltaY * (e.deltaMode === 1 ? 40 : e.deltaMode === 2 ? window.innerHeight : 1);
@@ -129,5 +172,5 @@ window.Site = (function () {
   // the CV fades in entry by entry
   reveal(document.querySelectorAll('.cv-head, .cv section > h2, .cv-list > li'));
 
-  return { el: el, ratio: ratio, shot: shot, load: load, reveal: reveal };
+  return { el: el, ratio: ratio, shot: shot, load: load, reveal: reveal, url: url };
 })();

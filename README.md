@@ -1,12 +1,14 @@
 # Roger Nicholas portfolio
 
-A plain static site with no build step. GitHub Pages serves it straight from `main`, and every change shows up on the live site a minute or two after it's committed.
+A plain static site. GitHub Pages serves it straight from `main`, and every change shows up on the live site a minute or two after it's committed.
+
+**After changing `content/projects.json`, `content/work.json` or any image, run `python3 tools/build.py`** (needs Pillow: `pip install pillow`). It makes the smaller phone copies of large images (`-1000.jpg`), fills in each image's real `ratio`, and writes one page per project into `projects/`. Commit everything it changes.
 
 ## Pages
 
 - `index.html`: the paper landing page you can paint on. Clicking the name opens the home page.
 - `home.html`: bio, drifting carousel, projects and contact.
-- `project.html#<slug>`: one project expanded, for example `project.html#judafest`.
+- `projects/<slug>.html`: one project expanded, for example `projects/judafest.html`. These pages are written by `tools/build.py` from `tools/project-template.html` and carry the project's own title, summary and picture, so a link you send shows a proper preview. Don't edit them by hand. Old `project.html#<slug>` links still work and lead on to them.
 - `cv.html`: your CV. Edit the entries in the file directly: each line is a year, a title and a place or detail.
 - `404.html`: shown for broken links.
 
@@ -18,7 +20,7 @@ A plain static site with no build step. GitHub Pages serves it straight from `ma
 | Carousel | the `images/carousel/` folder, listed in `content/work.json` |
 | Projects (home grid, project pages, menu list) | `content/projects.json` |
 | Photos | the `images/` folder |
-| Email, Instagram, footer line | header and footer of `home.html`, `project.html`, `cv.html` and `404.html` |
+| Email, Instagram, footer line | header and footer of `home.html`, `tools/project-template.html` (then run the build), `cv.html` and `404.html` |
 
 Anything still waiting for real content shows in square brackets with a dashed blue underline, like `[Title]`.
 
@@ -27,6 +29,7 @@ Anything still waiting for real content shows in square brackets with a dashed b
 Every image, in either file, has the same fields:
 
 - `src`: the path to the file, e.g. `"images/painting/bathers.jpg"`. Project images are sorted into `images/painting`, `images/film` and `images/web`; the carousel has its own `images/carousel`. Leave it empty to show a tinted placeholder.
+- `small`: filled in by `tools/build.py`, the smaller copy for phones. Leave it to the script.
 - `alt`: a short description for screen readers and search engines.
 - `ratio`: the image's width / height, e.g. `"1600 / 1200"` (the pixel size works) or `"4 / 5"`. This sets the shape before the image loads, so get it close to the real file.
 - `tone`: the placeholder colour, which you can drop once `src` is set.

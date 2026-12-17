@@ -16,12 +16,14 @@
       "images": [
         {
           "src": "images/painting/judafest-installation.jpg",
+          "small": "images/painting/judafest-installation-1000.jpg",
           "alt": "Visitors at the Judafest exhibition in the synagogue",
           "ratio": "2000 / 1333",
           "caption": "Installation view. Photo: Markéta Vlasatá"
         },
         {
           "src": "images/painting/judafest-bathers.jpg",
+          "small": "images/painting/judafest-bathers-1000.jpg",
           "alt": "Bathers hanging in the synagogue",
           "ratio": "1600 / 1067",
           "caption": "Bathers, installed. Photo: Markéta Vlasatá"
@@ -40,9 +42,9 @@
         },
         {
           "src": "images/painting/judafest-the-boy.jpg",
-          "alt": "Visitors in front of The Boy at Judafest",
+          "alt": "Visitors in front of The boy at Judafest",
           "ratio": "1066 / 1600",
-          "caption": "The Boy, installed. Photo: Markéta Vlasatá"
+          "caption": "The boy, installed. Photo: Markéta Vlasatá"
         }
       ]
     },
@@ -55,16 +57,17 @@
       "summary": "Figures with their backs to us, somewhere between home and the road.",
       "body": [
         "I paint what I see. I combine oils with pastels.",
-        "Most of the people in my paintings have their backs to me. I never find out what they are looking at. If you ask someone on a long-distance bus what they're watching out the window, they usually shrug and say nothing, just the road."
+        "Most of the people in my paintings have their backs to me. I never find out what they are looking at. If you ask someone on a long-distance bus what they’re watching out the window, they usually shrug and say nothing, just the road."
       ],
       "tech": "",
       "links": [],
       "images": [
         {
           "src": "images/painting/what-did-you-find.jpg",
-          "alt": "What Did You Find?, oil painting",
+          "small": "images/painting/what-did-you-find-1000.jpg",
+          "alt": "What did you find?, oil painting",
           "ratio": "1198 / 1600",
-          "caption": "What Did You Find?, 2026. Oil on canvas, 180 × 120 cm"
+          "caption": "What did you find?, 2026. Oil on canvas, 180 × 120 cm"
         },
         {
           "src": "images/painting/deserted.jpg",
@@ -74,61 +77,71 @@
         },
         {
           "src": "images/painting/bathers.jpg",
+          "small": "images/painting/bathers-1000.jpg",
           "alt": "Bathers, oil painting",
           "ratio": "1600 / 1200",
           "caption": "Bathers, 2026. Oil on canvas, 60 × 80 cm"
         },
         {
           "src": "images/painting/the-boy.jpg",
-          "alt": "The Boy, oil painting",
+          "small": "images/painting/the-boy-1000.jpg",
+          "alt": "The boy, oil painting",
           "ratio": "1331 / 1600",
-          "caption": "The Boy, 2025. Oil on canvas, 120 × 100 cm"
+          "caption": "The boy, 2025. Oil on canvas, 120 × 100 cm"
         },
         {
           "src": "images/painting/beyond-the-forest.jpg",
-          "alt": "Beyond the Forest, oil painting, detail of the diptych",
+          "small": "images/painting/beyond-the-forest-1000.jpg",
+          "alt": "Beyond the forest, oil painting, detail of the diptych",
           "ratio": "1600 / 1129",
-          "caption": "Beyond the Forest, 2025. Oil on canvas, 120 × 200 cm. Diptych, detail"
+          "caption": "Beyond the forest, 2025. Oil on canvas, 120 × 200 cm. Diptych, detail"
         },
         {
           "src": "images/painting/agaves.jpg",
+          "small": "images/painting/agaves-1000.jpg",
           "alt": "Oil painting of agave plants against a pink and orange lattice",
           "ratio": "1600 / 1224",
           "caption": "Oil on canvas"
         },
         {
           "src": "images/painting/girl-with-sheep.jpg",
+          "small": "images/painting/girl-with-sheep-1000.jpg",
           "alt": "Oil painting of a girl sitting with a sheep on red ground",
           "ratio": "1357 / 1600",
           "caption": "Oil on canvas"
         },
         {
           "src": "images/painting/oranges.jpg",
+          "small": "images/painting/oranges-1000.jpg",
           "alt": "Oil painting of a hand holding oranges in a red net",
           "ratio": "1242 / 1600",
           "caption": "Oil on canvas"
         },
         {
           "src": "images/painting/night-fishing.jpg",
-          "alt": "Night Fishing, oil painting",
+          "small": "images/painting/night-fishing-1000.jpg",
+          "alt": "Night fishing, oil painting",
           "ratio": "1600 / 1333",
-          "caption": "Night Fishing, 2023. Oil on canvas, 100 × 120 cm"
+          "caption": "Night fishing, 2023. Oil on canvas, 100 × 120 cm"
         },
         {
           "src": "images/painting/suicide.jpg",
+          "small": "images/painting/suicide-1000.jpg",
           "alt": "Suicide, oil painting",
           "ratio": "1244 / 1600",
           "caption": "Suicide, 2023. Oil on canvas, 90 × 70 cm"
         },
         {
           "src": "images/painting/juicer.jpg",
+          "small": "images/painting/juicer-1000.jpg",
           "alt": "Juicer, oil painting",
           "ratio": "1244 / 1600",
           "caption": "Juicer, 2024. Oil on canvas, 90 × 70 cm"
         },
         {
           "src": "images/painting/oils-show.jpg",
-          "alt": "A visitor looking at What Did You Find? at Judafest",
+          "small": "images/painting/oils-show-1000.jpg",
+          "alt": "A visitor looking at What did you find? at Judafest",
           "ratio": "2000 / 1333",
           "caption": "Judafest, Prague 2026"
         }
@@ -136,7 +149,7 @@
     },
     {
       "slug": "space-analogues",
-      "title": "Space Analogues",
+      "title": "Space analogues",
       "year": "2026",
       "field": "Film",
       "kind": "Feature · In development",
@@ -150,6 +163,7 @@
       "images": [
         {
           "src": "images/film/space-analogues.jpg",
+          "small": "images/film/space-analogues-1000.jpg",
           "alt": "A steaming geothermal field of orange earth and grey mud below a bare hill, with a few walkers in the distance",
           "ratio": "1438 / 1078",
           "caption": ""
@@ -186,12 +200,14 @@
       "images": [
         {
           "src": "images/film/orange-lights-2.jpg",
+          "small": "images/film/orange-lights-2-1000.jpg",
           "alt": "Still from Orange lights: two people on a bench by the river at dusk",
           "ratio": "1800 / 812",
           "caption": ""
         },
         {
           "src": "images/film/orange-lights-1.jpg",
+          "small": "images/film/orange-lights-1-1000.jpg",
           "alt": "Still from Orange lights: two people in a street at night",
           "ratio": "1800 / 815",
           "caption": ""
@@ -214,18 +230,21 @@
       "images": [
         {
           "src": "images/film/all-that-lies-beneath-1.jpg",
+          "small": "images/film/all-that-lies-beneath-1-1000.jpg",
           "alt": "Still from All that lies beneath: a young man in an underground passage",
           "ratio": "1800 / 989",
           "caption": ""
         },
         {
           "src": "images/film/all-that-lies-beneath-2.jpg",
+          "small": "images/film/all-that-lies-beneath-2-1000.jpg",
           "alt": "Still from All that lies beneath: a figure in a dark tunnel",
           "ratio": "1800 / 972",
           "caption": ""
         },
         {
           "src": "images/film/all-that-lies-beneath-3.jpg",
+          "small": "images/film/all-that-lies-beneath-3-1000.jpg",
           "alt": "Still from All that lies beneath: an older man at a desk",
           "ratio": "1800 / 1019",
           "caption": ""
@@ -248,18 +267,21 @@
       "images": [
         {
           "src": "images/film/good-night-sleep-tight-1.jpg",
+          "small": "images/film/good-night-sleep-tight-1-1000.jpg",
           "alt": "Still from Good night, sleep tight: Anna sitting on her bed",
           "ratio": "1800 / 753",
           "caption": ""
         },
         {
           "src": "images/film/good-night-sleep-tight-2.jpg",
+          "small": "images/film/good-night-sleep-tight-2-1000.jpg",
           "alt": "Still from Good night, sleep tight: Anna on a stairwell seen from above",
           "ratio": "1800 / 755",
           "caption": ""
         },
         {
           "src": "images/film/good-night-sleep-tight-3.jpg",
+          "small": "images/film/good-night-sleep-tight-3-1000.jpg",
           "alt": "Still from Good night, sleep tight: a crowded party",
           "ratio": "1800 / 752",
           "caption": ""
@@ -286,18 +308,21 @@
       "images": [
         {
           "src": "images/film/anna-seeking-room-1.jpg",
+          "small": "images/film/anna-seeking-room-1-1000.jpg",
           "alt": "Anna in a pale blue shirt, eyes lowered, one hand at her neck",
           "ratio": "1800 / 1012",
           "caption": ""
         },
         {
           "src": "images/film/anna-seeking-room-3.jpg",
+          "small": "images/film/anna-seeking-room-3-1000.jpg",
           "alt": "Two women standing side by side, one holding a red book",
           "ratio": "1800 / 1012",
           "caption": ""
         },
         {
           "src": "images/film/anna-seeking-room-2.jpg",
+          "small": "images/film/anna-seeking-room-2-1000.jpg",
           "alt": "Three actors at a table on stage, with beer bottles and scripts",
           "ratio": "1800 / 1012",
           "caption": ""
@@ -325,12 +350,14 @@
       "images": [
         {
           "src": "images/film/i-want-to-die-as-a-martyr-2.jpg",
+          "small": "images/film/i-want-to-die-as-a-martyr-2-1000.jpg",
           "alt": "Still from I want to die as a martyr: a family at the dinner table",
           "ratio": "1800 / 1023",
           "caption": ""
         },
         {
           "src": "images/film/i-want-to-die-as-a-martyr-1.jpg",
+          "small": "images/film/i-want-to-die-as-a-martyr-1-1000.jpg",
           "alt": "Still from I want to die as a martyr: close-up of a young man",
           "ratio": "1800 / 990",
           "caption": ""
@@ -339,7 +366,7 @@
     },
     {
       "slug": "the-pool",
-      "title": "The Pool",
+      "title": "The pool",
       "year": "2019",
       "field": "Film",
       "kind": "Short film",
@@ -366,12 +393,14 @@
       "images": [
         {
           "src": "images/film/stvoreni-2.jpg",
+          "small": "images/film/stvoreni-2-1000.jpg",
           "alt": "Black-and-white still: a masked figure in a doorway holding a gun",
           "ratio": "1537 / 1151",
           "caption": ""
         },
         {
           "src": "images/film/stvoreni-1.jpg",
+          "small": "images/film/stvoreni-1-1000.jpg",
           "alt": "Black-and-white still: a close-up of the mask",
           "ratio": "1537 / 1152",
           "caption": ""
@@ -397,6 +426,7 @@
       "images": [
         {
           "src": "images/film/olivova-hora.jpg",
+          "small": "images/film/olivova-hora-1000.jpg",
           "alt": "Black-and-white still: a gravestone with Hebrew lettering",
           "ratio": "1558 / 1130",
           "caption": ""
@@ -422,7 +452,8 @@
       "images": [
         {
           "src": "images/film/16-sheep-7-hens.jpg",
-          "alt": "Black-and-white still: a hand on a sheep's head",
+          "small": "images/film/16-sheep-7-hens-1000.jpg",
+          "alt": "Black-and-white still: a hand on a sheep’s head",
           "ratio": "1800 / 1013",
           "caption": ""
         }
@@ -447,7 +478,8 @@
       "images": [
         {
           "src": "images/web/winevision-1.jpg",
-          "alt": "The website's opening section: the headline Rukopis v každé lahvi over a painted landscape",
+          "small": "images/web/winevision-1-1000.jpg",
+          "alt": "The website’s opening section: the headline Rukopis v každé lahvi over a painted landscape",
           "ratio": "1800 / 982",
           "caption": ""
         },
@@ -474,13 +506,15 @@
       "images": [
         {
           "src": "images/web/natalie-bergmann-1.jpg",
-          "alt": "The website's opening section, with a portrait",
+          "small": "images/web/natalie-bergmann-1-1000.jpg",
+          "alt": "The website’s opening section, with a portrait",
           "ratio": "1800 / 974",
           "caption": ""
         },
         {
           "src": "images/web/natalie-bergmann-2.jpg",
-          "alt": "The website's services section",
+          "small": "images/web/natalie-bergmann-2-1000.jpg",
+          "alt": "The website’s services section",
           "ratio": "1800 / 979",
           "caption": ""
         }
@@ -501,13 +535,15 @@
       "images": [
         {
           "src": "images/web/hana-nicholas-1.jpg",
-          "alt": "The website's About section, with a portrait",
+          "small": "images/web/hana-nicholas-1-1000.jpg",
+          "alt": "The website’s About section, with a portrait",
           "ratio": "1440 / 900",
           "caption": ""
         },
         {
           "src": "images/web/hana-nicholas-2.jpg",
-          "alt": "The website's lesson packages table",
+          "small": "images/web/hana-nicholas-2-1000.jpg",
+          "alt": "The website’s lesson packages table",
           "ratio": "1440 / 900",
           "caption": ""
         }
@@ -528,12 +564,14 @@
       "images": [
         {
           "src": "images/web/agata-slamova-2.jpg",
+          "small": "images/web/agata-slamova-2-1000.jpg",
           "alt": "An exhibition page with a grid of photographs",
           "ratio": "1440 / 900",
           "caption": ""
         },
         {
           "src": "images/web/agata-slamova-1.jpg",
+          "small": "images/web/agata-slamova-1-1000.jpg",
           "alt": "The About page, with a black-and-white photograph",
           "ratio": "1440 / 900",
           "caption": ""
@@ -548,7 +586,7 @@
       "kind": "Workout tracker app",
       "summary": "An offline Android app for logging workouts and tracking progress.",
       "body": [
-        "An offline Android app for logging workouts. It lines up your next routine, shows last time's sets while you lift and keeps warm-up sets apart.",
+        "An offline Android app for logging workouts. It lines up your next routine, shows last time’s sets while you lift and keeps warm-up sets apart.",
         "Progress shows up in a chart for each exercise, a calendar with your weekly bodyweight and an overview of workout length and calories. All data stays on the phone.",
         "Largely vibe-coded with Claude Code."
       ],
