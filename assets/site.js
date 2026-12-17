@@ -115,6 +115,15 @@ window.Site = (function () {
     }
   });
 
+  // The header is a paper bar at the top of the page and turns clear once the
+  // page scrolls, leaving only its words.
+  var header = document.querySelector('.site-header');
+  if (header) {
+    var mark = function () { header.classList.toggle('scrolled', window.scrollY > 8); };
+    window.addEventListener('scroll', mark, { passive: true });
+    mark();
+  }
+
   // Menu overlay
   var menu = document.getElementById('menu');
   var openBtn = document.getElementById('menu-open');
