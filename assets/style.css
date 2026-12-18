@@ -18,6 +18,7 @@
 
   /* colour: the page (white, or black in dark mode) */
   --bg: #FFFFFF;
+  --bg-tint: #DCEDEA;             /* the slight green-blue the white turns towards, bottom right */
   --text: #16161A;
   --muted: #5E5F66;               /* secondary text */
   --line: #E2E3E8;                /* dividers */
@@ -66,6 +67,7 @@
 }
 :root[data-mode="dark"] {
   --bg: #000000;
+  --bg-tint: #000000;  /* dark mode stays plain black */
   --text: #FFFFFF;
   --muted: #A4A5AD;
   --line: #2B2C33;
@@ -96,10 +98,20 @@ html {
   html { scroll-behavior: smooth; } /* menu and nav links glide to their section */
 }
 [id] { scroll-margin-top: var(--s-3); }
+/* the page: white at the top left, turning a slight green-blue towards the bottom right of the screen */
+html::before {
+  content: "";
+  position: fixed;
+  inset: 0 0 auto;
+  z-index: -1;
+  height: 100vh;
+  height: 100lvh;
+  pointer-events: none;
+  background: linear-gradient(135deg, var(--bg) 30%, var(--bg-tint));
+}
 
 body {
   margin: 0;
-  background: var(--bg);
   color: var(--text);
   font-family: var(--f-text);
   font-size: var(--t-text);
