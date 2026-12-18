@@ -18,7 +18,13 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Fragment+Mono:ital@0;1&display=swap">
 <script>
   // light unless the visitor has switched to dark with the moon in the nav; set before the first paint
-  try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-mode', 'dark'); } catch (e) {}
+  // the choice is kept in localStorage; window.name (kept by the tab from page to page) backs it up where storage is blocked
+  (function () {
+    var t = null;
+    try { t = localStorage.getItem('theme'); } catch (e) {}
+    if (!t) t = (/(?:^|;)theme=(dark|light)/.exec(window.name || '') || [])[1];
+    if (t === 'dark') document.documentElement.setAttribute('data-mode', 'dark');
+  })();
 </script>
 <link rel="stylesheet" href="../assets/style.css">
 <!-- hold the first paint until the project is drawn, so opening one from the grid can unfold into it -->

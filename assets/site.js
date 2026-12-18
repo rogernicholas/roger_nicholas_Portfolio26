@@ -134,6 +134,7 @@ window.Site = (function () {
       if (dark) root.setAttribute('data-mode', 'dark'); else root.removeAttribute('data-mode');
       showTheme();
       try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+      window.name = 'theme=' + (dark ? 'dark' : 'light');
       clearTimeout(toggle.timer);
       toggle.timer = setTimeout(function () { root.classList.remove('theme-switching'); }, 400);
     });
