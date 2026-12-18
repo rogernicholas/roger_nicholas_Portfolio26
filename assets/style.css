@@ -1,8 +1,8 @@
 /* Roger Nicholas portfolio
    Home, project pages and CV: a white page between a blue nav bar and a blue
    footer, with a blue hero on the home page. Dark mode (the moon in the nav)
-   turns the white page black with white text; the blue parts stay blue. The landing page is its own
-   sheet of warm paper to paint on. */
+   turns the white page black with white text; the blue parts stay blue. The landing page uses the
+   same white to green-blue page, to paint on. */
 
 /* ---------- Tokens ---------- */
 :root {
@@ -24,10 +24,6 @@
   --line: #E2E3E8;                /* dividers */
   --accent: #2B3FA0;              /* blue text on the page: kickers, dates, links */
   --tile: #EEEFF3;                /* image placeholder */
-
-  /* colour: the landing page's paper */
-  --paper: #F5ECD9;
-  --paper-cool: #E3E7EC;
 
   /* type: Bricolage Grotesque for titles and buttons, Fragment Mono for text */
   --f-display: "Bricolage Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif;
@@ -238,20 +234,10 @@ button { font: inherit; color: inherit; }
 .btn-line:hover { background: var(--on-blue); border-color: var(--on-blue); color: var(--blue); }
 .btn-lg { min-height: 6.4rem; padding: 1.8rem 3.2rem; font-size: 2rem; }
 
-/* ---------- Landing (index.html): warm paper to paint on ---------- */
-.landing { background: var(--paper); }
+/* ---------- Landing (index.html): the same white to green-blue page, to paint on ---------- */
 .landing, .landing body { height: 100%; overflow: hidden; }
-.landing body { background: transparent; color: #1B1A17; }
-/* the paper: warm cream at the top, turning colder towards the bottom of the screen */
-.landing::before {
-  content: "";
-  position: fixed;
-  inset: 0;
-  z-index: -1;
-  pointer-events: none;
-  background: linear-gradient(to bottom, var(--paper) 7.2rem, var(--paper-cool));
-}
-/* paper grain, drawn once as an SVG noise tile */
+.landing body { color: #1B1A17; }
+/* paper grain, drawn once as an SVG noise tile (not in use: add class="grain" to a body to bring it back) */
 .grain::after {
   content: "";
   position: fixed;
