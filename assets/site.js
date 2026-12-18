@@ -116,36 +116,27 @@ window.Site = (function () {
   });
 
   // Light and dark: the moon in the nav bar turns the white page black with
-  // white text (and the sun turns it back). The choice is kept for the next
-  // visit; until a visitor makes one, the page follows their system setting.
-  // The <head> of every page sets it before the first paint.
+  // white text (and the sun turns it back). The page is light until a visitor
+  // switches; their choice is kept for the next visit. The <head> of every
+  // page sets it before the first paint.
   var root = document.documentElement;
   var toggle = document.getElementById('theme-toggle');
-  var stored = function () { try { return localStorage.getItem('theme'); } catch (e) { return null; } };
+  var isDark = function () { return root.getAttribute('data-mode') === 'dark'; };
   var showTheme = function () {
     if (!toggle) return;
-    var dark = root.getAttribute('data-theme') === 'dark';
-    toggle.setAttribute('aria-pressed', String(dark));
-    toggle.title = dark ? 'Light mode' : 'Dark mode';
-  };
-  var setTheme = function (theme, save) {
-    root.classList.add('theme-switching');
-    root.setAttribute('data-theme', theme);
-    showTheme();
-    if (save) { try { localStorage.setItem('theme', theme); } catch (e) {} }
-    clearTimeout(setTheme.timer);
-    setTheme.timer = setTimeout(function () { root.classList.remove('theme-switching'); }, 400);
+    toggle.setAttribute('aria-pressed', String(isDark()));
+    toggle.title = isDark() ? 'Light mode' : 'Dark mode';
   };
   if (toggle) {
     toggle.addEventListener('click', function () {
-      setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+      var dark = !isDark();
+      root.classList.add('theme-switching');
+      if (dark) root.setAttribute('data-mode', 'dark'); else root.removeAttribute('data-mode');
+      showTheme();
+      try { localStorage.setItem('theme', dark ? 'dark' : 'light'); } catch (e) {}
+      clearTimeout(toggle.timer);
+      toggle.timer = setTimeout(function () { root.classList.remove('theme-switching'); }, 400);
     });
-  }
-  if (window.matchMedia) {
-    var system = window.matchMedia('(prefers-color-scheme: dark)');
-    var follow = function (e) { if (!stored()) setTheme(e.matches ? 'dark' : 'light', false); };
-    if (system.addEventListener) system.addEventListener('change', follow);
-    else if (system.addListener) system.addListener(follow);
   }
   showTheme();
 

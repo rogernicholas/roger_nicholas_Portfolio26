@@ -74,7 +74,7 @@ Projects are shown newest first by the latest year in `year`. A `year` in words 
 ## Code
 
 - `assets/style.css`: all styles. Colours, fonts, type sizes and spacing are tokens at the top; the dark mode colours are right under the light ones.
-- Dark mode: the moon in the nav bar turns the white page black with white text (the blue parts stay blue). It follows the visitor's system setting until they choose, and remembers their choice. Every page's `<head>` sets it before the page shows, so it doesn't flash.
+- Dark mode: the moon in the nav bar turns the white page black with white text (the blue parts stay blue). The site is light until a visitor switches, and it remembers their choice. Every page's `<head>` sets it before the page shows, so it doesn't flash.
 - `assets/site.js`: shared helpers, dark mode and the menu.
 - `assets/carousel.js`: renders and animates the contact sheet.
 - `assets/projects.js`: renders the projects grid, the project page and the menu list.

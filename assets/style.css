@@ -1,7 +1,7 @@
 /* Roger Nicholas portfolio
    Home, project pages and CV: a white page between a blue nav bar and a blue
-   footer, with a blue hero on the home page. Dark mode turns the white page
-   black with white text; the blue parts stay blue. The landing page is its own
+   footer, with a blue hero on the home page. Dark mode (the moon in the nav)
+   turns the white page black with white text; the blue parts stay blue. The landing page is its own
    sheet of warm paper to paint on. */
 
 /* ---------- Tokens ---------- */
@@ -64,7 +64,7 @@
 
   color-scheme: light;
 }
-:root[data-theme="dark"] {
+:root[data-mode="dark"] {
   --bg: #000000;
   --text: #FFFFFF;
   --muted: #A4A5AD;
@@ -389,8 +389,8 @@ body::before { /* paints the band above the nav bar on phones with a notch */
 .theme-toggle:hover { background: rgba(255, 255, 255, 0.12); }
 .theme-toggle svg { width: 2rem; height: 2rem; grid-area: 1 / 1; transition: opacity 0.3s ease, transform 0.4s cubic-bezier(0.22, 1, 0.36, 1); }
 .theme-toggle .sun { opacity: 0; transform: rotate(-60deg) scale(0.6); }
-[data-theme="dark"] .theme-toggle .moon { opacity: 0; transform: rotate(60deg) scale(0.6); }
-[data-theme="dark"] .theme-toggle .sun { opacity: 1; transform: none; }
+[data-mode="dark"] .theme-toggle .moon { opacity: 0; transform: rotate(60deg) scale(0.6); }
+[data-mode="dark"] .theme-toggle .sun { opacity: 1; transform: none; }
 .theme-toggle:focus-visible { outline-color: var(--on-blue); }
 
 .menu {

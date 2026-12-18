@@ -14,13 +14,8 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Fragment+Mono:ital@0;1&display=swap">
 <script>
-  // light or dark before the first paint: the visitor's own choice, otherwise their system's
-  (function () {
-    var t = null;
-    try { t = localStorage.getItem('theme'); } catch (e) {}
-    if (t !== 'dark' && t !== 'light') t = window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
-    document.documentElement.setAttribute('data-theme', t);
-  })();
+  // light unless the visitor has switched to dark with the moon in the nav; set before the first paint
+  try { if (localStorage.getItem('theme') === 'dark') document.documentElement.setAttribute('data-mode', 'dark'); } catch (e) {}
 </script>
 <link rel="stylesheet" href="assets/style.css">
 </head>
