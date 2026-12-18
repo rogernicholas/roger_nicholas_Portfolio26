@@ -1,5 +1,5 @@
-// Shared by the home and project pages: small DOM helpers, the image/placeholder
-// box used everywhere, the content loader and the full-screen menu.
+// Shared by the home, project and CV pages: small DOM helpers, the image/placeholder
+// box used everywhere, the content loader, light and dark mode and the full-screen menu.
 window.Site = (function () {
   // Pages in a folder (projects/oils.html) set data-root="../" on <html>, so
   // the content paths, which are written from the site's root, still resolve.
@@ -115,14 +115,39 @@ window.Site = (function () {
     }
   });
 
-  // The header is a paper bar at the top of the page and turns clear once the
-  // page scrolls, leaving only its words.
-  var header = document.querySelector('.site-header');
-  if (header) {
-    var mark = function () { header.classList.toggle('scrolled', window.scrollY > 8); };
-    window.addEventListener('scroll', mark, { passive: true });
-    mark();
+  // Light and dark: the moon in the nav bar turns the white page black with
+  // white text (and the sun turns it back). The choice is kept for the next
+  // visit; until a visitor makes one, the page follows their system setting.
+  // The <head> of every page sets it before the first paint.
+  var root = document.documentElement;
+  var toggle = document.getElementById('theme-toggle');
+  var stored = function () { try { return localStorage.getItem('theme'); } catch (e) { return null; } };
+  var showTheme = function () {
+    if (!toggle) return;
+    var dark = root.getAttribute('data-theme') === 'dark';
+    toggle.setAttribute('aria-pressed', String(dark));
+    toggle.title = dark ? 'Light mode' : 'Dark mode';
+  };
+  var setTheme = function (theme, save) {
+    root.classList.add('theme-switching');
+    root.setAttribute('data-theme', theme);
+    showTheme();
+    if (save) { try { localStorage.setItem('theme', theme); } catch (e) {} }
+    clearTimeout(setTheme.timer);
+    setTheme.timer = setTimeout(function () { root.classList.remove('theme-switching'); }, 400);
+  };
+  if (toggle) {
+    toggle.addEventListener('click', function () {
+      setTheme(root.getAttribute('data-theme') === 'dark' ? 'light' : 'dark', true);
+    });
   }
+  if (window.matchMedia) {
+    var system = window.matchMedia('(prefers-color-scheme: dark)');
+    var follow = function (e) { if (!stored()) setTheme(e.matches ? 'dark' : 'light', false); };
+    if (system.addEventListener) system.addEventListener('change', follow);
+    else if (system.addListener) system.addListener(follow);
+  }
+  showTheme();
 
   // Menu overlay
   var menu = document.getElementById('menu');
@@ -179,7 +204,7 @@ window.Site = (function () {
   }
 
   // the CV fades in entry by entry
-  reveal(document.querySelectorAll('.cv-head, .cv section > h2, .cv-list > li'));
+  reveal(document.querySelectorAll('.cv-head, .cv-heading, .cv-list > li'));
 
   return { el: el, ratio: ratio, shot: shot, load: load, reveal: reveal, url: url };
 })();

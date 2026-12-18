@@ -1,9 +1,12 @@
-// Projects come from content/projects.json, newest first. The home page lays them
-// out side by side in rows with a field filter above; projects/<slug>.html
-// (made by tools/build.py) shows one project expanded.
+// Projects come from content/projects.json, newest first. The home page shows
+// them in a grid with a field filter above, and the projects without images
+// in the "Also written" list under it; projects/<slug>.html (made by
+// tools/build.py) shows one project expanded.
 (function () {
   var list = document.getElementById('project-list');
   var page = document.getElementById('project-page');
+  var also = document.getElementById('also');
+  var alsoList = document.getElementById('also-list');
   if (!list && !page) return;
   var el = Site.el;
 
@@ -17,7 +20,7 @@
       if (p.field && p.kind.toLowerCase().indexOf(p.field.toLowerCase()) !== -1) parts.pop();
       parts.push(p.kind);
     }
-    return el('p', 'meta label', parts.filter(Boolean).join(' · '));
+    return el('p', withKind ? 'meta kicker' : 'meta label', parts.filter(Boolean).join(' · '));
   }
 
   // newest first by the latest year mentioned ("2023 – 2026" counts as 2026);
@@ -98,8 +101,11 @@
       .then(function () { target.scrollIntoView(); });
   }
 
+  function hasImages(p) { return !!(p.images && p.images.length); }
+
   // Home: the field filter. The choice is kept in the address (?field=Film) so a
   // filtered view can be shared, and the menu's Fields links set it directly.
+  // Each filter shows how many projects with pictures it holds.
   function setupFilters(projects) {
     var buttons = document.querySelectorAll('.filters button');
     var field = new URLSearchParams(location.search).get('field') || '';
@@ -109,13 +115,27 @@
     var mark = function () {
       buttons.forEach(function (b) { b.setAttribute('aria-pressed', String(b.dataset.field === field)); });
     };
+    var counts = { '': 0 };
+    projects.filter(hasImages).forEach(function (p) {
+      counts[''] += 1;
+      counts[p.field] = (counts[p.field] || 0) + 1;
+    });
+    buttons.forEach(function (b) {
+      var c = b.querySelector('.count');
+      if (c) c.textContent = counts[b.dataset.field] || 0;
+    });
     var set = function (f) {
       if (f === field) return;
       field = f;
       mark();
       history.replaceState(null, '', (f ? '?field=' + encodeURIComponent(f) : location.pathname) + '#projects');
       list.classList.add('fading');
-      setTimeout(function () { renderList(shown(), true); list.classList.remove('fading'); }, 250);
+      if (also) also.classList.add('fading');
+      setTimeout(function () {
+        renderList(shown(), true);
+        list.classList.remove('fading');
+        if (also) also.classList.remove('fading');
+      }, 250);
     };
     buttons.forEach(function (b) {
       b.addEventListener('click', function () { set(b.dataset.field); });
@@ -130,6 +150,18 @@
     });
     mark();
     return shown;
+  }
+
+  // "Selected work · 2018 — 2026", from the earliest and latest years in the list
+  function showYears(projects) {
+    var kicker = document.getElementById('projects-years');
+    var years = [];
+    projects.forEach(function (p) {
+      (String(p.year || '').match(/\d{4}/g) || []).forEach(function (y) { years.push(Number(y)); });
+    });
+    if (kicker && years.length) {
+      kicker.textContent = 'Selected work · ' + Math.min.apply(null, years) + ' — ' + Math.max.apply(null, years);
+    }
   }
 
   // Opening a project from the grid unfolds it into its page: the picture,
@@ -164,105 +196,152 @@
     });
   });
 
-  // Home: one to three projects per row depending on how wide each one's first
-  // image is. Every image in a row shares one height.
-  function tile(p) {
+  // Home: the grid opens with two wide projects, carries on in rows of three
+  // and ends on two wide ones, however many projects the filter shows.
+  function rowSizes(n) {
+    if (n <= 3) return n ? [n] : [];
+    var rows = [2], m = n - 2;
+    if (m % 3 === 1) {        // 2, 3 … 3, 2, 2
+      for (m -= 4; m > 0; m -= 3) rows.push(3);
+      rows.push(2, 2);
+    } else {                  // 2, 3 … 3 (, 2)
+      for (; m >= 3; m -= 3) rows.push(3);
+      if (m === 2) rows.push(2);
+    }
+    return rows;
+  }
+
+  function tile(p, wide) {
     var img = (p.images || [])[0];
-    // a very tall picture (a phone screen) is shown cropped to 3:4 here, so it
-    // doesn't squeeze its project into a sliver
-    var r = Math.max(0.75, Site.ratio(img && img.ratio));
-    var a = el('a', 'tile');
+    var a = el('a', wide ? 'tile wide' : 'tile');
     a.href = link(p);
     var shot = Site.shot(img);
-    shot.style.setProperty('--ratio', String(r));
+    // a very tall picture (a phone screen) keeps its top in the cropped frame
+    if (Site.ratio(img && img.ratio) < 0.7) shot.classList.add('tall');
     a.appendChild(shot);
     var text = el('div', 'tile-text');
     text.appendChild(meta(p));
     var h3 = el('h3');
     h3.appendChild(el('span', null, p.title)); // the span moves when the project opens
     text.appendChild(h3);
-    text.appendChild(el('p', 'summary', p.summary));
+    if (p.summary) text.appendChild(el('p', 'summary', p.summary));
     a.appendChild(text);
     a.addEventListener('click', function (e) {
       if (e.button === 0 && !e.metaKey && !e.ctrlKey && !e.shiftKey && !e.altKey) unfold(a, p);
     });
-    return { node: a, r: r };
+    return a;
   }
 
-  // Projects without images: one line each under the image rows.
+  // Projects without images: one line each in "Also written", under the grid.
   function renderMore(projects) {
-    var ol = el('ol', 'project-more');
+    if (!also || !alsoList) return;
+    alsoList.textContent = '';
     projects.forEach(function (p) {
       var li = el('li');
-      li.appendChild(el('span', 'label', p.year || ''));
       var a = el('a');
       a.href = link(p);
+      a.appendChild(el('span', 'label', p.year || ''));
       a.appendChild(el('h3', null, p.title));
-      a.appendChild(el('p', null, p.summary));
+      a.appendChild(el('p', null, p.summary || ''));
+      var arrow = el('span', 'arrow', '→');
+      arrow.setAttribute('aria-hidden', 'true');
+      a.appendChild(arrow);
       li.appendChild(a);
-      ol.appendChild(li);
+      alsoList.appendChild(li);
     });
-    return ol;
+    also.hidden = !projects.length;
   }
 
-  // animate: tiles fade in as they come into view (not when the window resizes)
+  // animate: tiles fade in as they come into view
   function renderList(projects, animate) {
-    var more = projects.filter(function (p) { return !(p.images && p.images.length); });
-    projects = projects.filter(function (p) { return p.images && p.images.length; });
-    var w = list.clientWidth;
-    var narrow = w < 640;
-    var rem = parseFloat(getComputedStyle(document.documentElement).fontSize) || 10;
-    var gap = narrow ? 0 : 4 * rem; // matches --s-4 between tiles
-    var h = 30 * rem;               // ideal image height for a row
-    var cap = h * 1.6;              // a row never gets taller than this
-    var tiles = projects.map(tile);
+    var more = projects.filter(function (p) { return !hasImages(p); });
+    projects = projects.filter(hasImages);
+    list.textContent = '';
+    var k = 0;
+    rowSizes(projects.length).forEach(function (size) {
+      for (var i = 0; i < size; i++) list.appendChild(tile(projects[k++], size <= 2));
+    });
+    if (!projects.length && !more.length) {
+      var none = el('p', 'load-error', 'Nothing here yet.');
+      none.style.gridColumn = '1 / -1';
+      list.appendChild(none);
+    }
+    renderMore(more);
+    if (animate) Site.reveal(document.querySelectorAll('#project-list .tile, #also-list li'));
+  }
 
-    // Justified rows: every image in a row shares one height and the row runs
-    // exactly from edge to edge. Rows keep the newest-first order and hold one
-    // to three projects; the breaks are chosen so that every row's height stays
-    // as close to the ideal as possible.
-    var minW = 26 * rem;            // narrowest a project may get, for its text
-    var height = function (i, j) { // tiles i..j-1 in one row
+  // Project page: the label above its text, by the kind of work
+  function aboutLabel(p) {
+    if (p.about) return p.about;
+    var k = String(p.kind || '').toLowerCase();
+    if (/\bplay\b/.test(k)) return 'About the play';
+    if (/television|series|\bshow\b/.test(k)) return 'About the show';
+    if (p.field === 'Film') return 'About the film';
+    if (/exhibition/.test(k)) return 'About the exhibition';
+    if (p.field === 'Painting') return 'About the work';
+    return 'About the project';
+  }
+
+  // Project page: the list under the text. A project's own "credits" in
+  // content/projects.json, or else its year, format, running time and tools.
+  function creditsOf(p) {
+    if (p.credits && p.credits.length) {
+      return p.credits.map(function (c) { return Array.isArray(c) ? c : [c.label, c.value]; });
+    }
+    var parts = String(p.kind || '').split(' · ').filter(Boolean);
+    var runtime = parts.filter(function (x) { return /^\d+\s*min$/.test(x); });
+    var format = parts.filter(function (x) { return runtime.indexOf(x) === -1; });
+    return [
+      ['Year', p.year],
+      ['Format', format.join(' · ')],
+      ['Runtime', runtime.join(' · ')],
+      ['Built with', p.tech]
+    ].filter(function (c) { return c[1]; });
+  }
+
+  // Project page: a picture with its caption
+  function figure(img) {
+    var fig = el('figure', 'gallery-item');
+    fig.appendChild(Site.shot(img));
+    if (img.caption) fig.appendChild(el('figcaption', null, img.caption));
+    return fig;
+  }
+
+  // Project page: the pictures under the text go in rows that run the width of
+  // the page, every picture in a row the same height. The breaks are chosen so
+  // that each row's height stays close to an ideal (worked out at the full
+  // desktop width; the rows then scale with the page). A row that would still
+  // be far too tall, like a lone portrait, is kept narrower and centred.
+  var GALLERY = { width: 1312, gap: 24, ideal: 560, cap: 720, narrowest: 200, most: 5 };
+  function galleryRows(imgs) {
+    var g = GALLERY;
+    var r = imgs.map(function (img) { return Site.ratio(img.ratio); });
+    var size = function (i, j) {
       var sum = 0;
-      for (var k = i; k < j; k++) sum += tiles[k].r;
-      return { sum: sum, h: (w - (j - i - 1) * gap) / sum };
+      for (var k = i; k < j; k++) sum += r[k];
+      return { sum: sum, h: (g.width - (j - i - 1) * g.gap) / sum };
     };
     var best = [{ cost: 0, from: -1 }];
-    for (var j = 1; j <= tiles.length; j++) {
+    for (var j = 1; j <= r.length; j++) {
       best[j] = { cost: Infinity, from: j - 1 };
-      for (var i = Math.max(0, j - (narrow ? 1 : 3)); i < j; i++) {
-        var hh = height(i, j).h;
-        var miss = Math.log(Math.min(hh, cap * 1.6) / h);
-        var cost = best[i].cost + miss * miss + (hh > cap ? 4 : 0);
-        for (var k = i; k < j && !narrow; k++) {
-          var tw = tiles[k].r * Math.min(hh, cap);
-          if (tw < minW) cost += 1 + 10 * Math.log(minW / tw);
+      for (var i = Math.max(0, j - g.most); i < j; i++) {
+        var h = size(i, j).h;
+        var miss = Math.log(Math.min(h, g.cap * 1.6) / g.ideal);
+        var cost = best[i].cost + miss * miss + (h > g.cap ? 4 : 0);
+        for (var k = i; k < j; k++) {
+          var w = r[k] * Math.min(h, g.cap);
+          if (w < g.narrowest) cost += 1 + 10 * Math.log(g.narrowest / w);
         }
         if (cost < best[j].cost) best[j] = { cost: cost, from: i };
       }
     }
     var rows = [];
-    for (var end = tiles.length; end > 0; end = best[end].from) {
+    for (var end = r.length; end > 0; end = best[end].from) {
       var start = best[end].from;
-      var size = height(start, end);
-      rows.unshift({ items: tiles.slice(start, end), sum: size.sum, h: size.h });
+      var s = size(start, end);
+      rows.unshift({ items: imgs.slice(start, end), sum: s.sum, h: s.h });
     }
-
-    list.textContent = '';
-    if (!projects.length && !more.length) list.appendChild(el('p', 'load-error', 'Nothing here yet.'));
-    rows.forEach(function (rw) {
-      var line = el('div', 'project-row');
-      rw.items.forEach(function (t) {
-        t.node.style.flex = (t.r / rw.sum) + ' 1 0'; // shares of the row's width
-        line.appendChild(t.node);
-      });
-      // only a row that would be far too tall (a lone portrait) keeps a
-      // smaller size, centred
-      if (!narrow && rw.h > cap) line.style.maxWidth = Math.round(rw.sum * cap + (rw.items.length - 1) * gap) + 'px';
-      list.appendChild(line);
-    });
-    if (more.length) list.appendChild(renderMore(more));
-    if (animate) Site.reveal(list.querySelectorAll('.tile, .project-more li'));
+    return rows;
   }
 
   function renderPage(projects) {
@@ -282,20 +361,26 @@
     var j = same.indexOf(p);
     document.title = p.title + ', Roger Nicholas';
     page.textContent = '';
-    page.appendChild(backLink('← ' + all, 'detail-back', field));
 
+    // back link, then the label and title on the left with the summary beside them
+    var top = el('div', 'wrap detail-top');
+    top.appendChild(backLink('← ' + all, 'detail-back', field));
     var head = el('header', 'detail-head');
-    head.appendChild(meta(p, true));
-    var h1 = el('h1');
+    var titles = el('div', 'detail-title');
+    titles.appendChild(meta(p, true));
+    var h1 = el('h1', 'page-title');
     h1.appendChild(el('span', null, p.title));
-    head.appendChild(h1);
-    head.appendChild(el('p', 'summary', p.summary));
-    page.appendChild(head);
+    titles.appendChild(h1);
+    head.appendChild(titles);
+    if (p.summary) head.appendChild(el('p', 'summary', p.summary));
+    top.appendChild(head);
+    page.appendChild(top);
 
-    // the film, in its Vimeo or YouTube player above the stills. Private Vimeo
-    // videos need the hash from the embed code (?h=…). It isn't faded in, so
-    // the player isn't redrawn while it loads.
-    var stills = p.images || [];
+    // across the page: the film, in its Vimeo or YouTube player, or else the
+    // first picture. Private Vimeo videos need the hash from the embed code
+    // (?h=…). The player isn't faded in, so it isn't redrawn while it loads.
+    var stills = (p.images || []).slice();
+    var lead = el('div', 'wrap detail-lead');
     var v = p.video || {};
     var player = v.vimeo ? {
       src: 'https://player.vimeo.com/video/' + v.vimeo + '?' + (v.hash ? 'h=' + v.hash + '&' : '') +
@@ -316,7 +401,7 @@
       frame.referrerPolicy = 'strict-origin-when-cross-origin';
       frame.allowFullscreen = true;
       film.appendChild(frame);
-      page.appendChild(film);
+      lead.appendChild(film);
       // where outside players are blocked (like the claude.ai preview), show
       // the first still with a button that opens the film on Vimeo or YouTube
       document.addEventListener('securitypolicyviolation', function (e) {
@@ -331,39 +416,81 @@
         film.classList.add('blocked');
         film.replaceChildren(link);
       });
+    } else if (stills.length) {
+      // a tall picture is kept to the height of the screen, centred
+      var img0 = stills.shift();
+      var first = figure(img0);
+      first.style.setProperty('--r', String(Site.ratio(img0.ratio)));
+      lead.appendChild(first);
     }
+    if (lead.firstChild) page.appendChild(lead);
 
-    var gallery = el('div', 'gallery');
-    stills.forEach(function (img) {
-      var fig = el('figure', 'gallery-item');
-      fig.appendChild(Site.shot(img));
-      if (img.caption) fig.appendChild(el('figcaption', null, img.caption));
-      gallery.appendChild(fig);
-    });
-    page.appendChild(gallery);
-
-    if ((p.body && p.body.length) || p.tech || (p.links && p.links.length)) {
-      var body = el('div', 'detail-body');
-      (p.body || []).forEach(function (t) { body.appendChild(el('p', null, t)); });
-      if (p.tech) body.appendChild(el('p', 'tech label', p.tech));
-      (p.links || []).forEach(function (l) {
-        var a = el('a', 'pill', l.label);
-        a.href = Site.url(l.url);
-        if (/^https?:/.test(l.url)) { a.target = '_blank'; a.rel = 'noopener'; }
-        body.appendChild(a);
-      });
+    // "About the film": the text, then the credits and any links
+    var credits = creditsOf(p);
+    var links = p.links || [];
+    if ((p.body && p.body.length) || credits.length || links.length) {
+      var body = el('div', 'wrap split detail-body');
+      body.appendChild(el('p', 'kicker body-label', aboutLabel(p)));
+      var content = el('div', 'body-content');
+      if (p.body && p.body.length) {
+        var text = el('div', 'body-text');
+        p.body.forEach(function (t) { text.appendChild(el('p', null, t)); });
+        content.appendChild(text);
+      }
+      if (credits.length) {
+        var dl = el('dl', 'credits');
+        credits.forEach(function (c) {
+          var row = el('div');
+          row.appendChild(el('dt', null, c[0]));
+          row.appendChild(el('dd', null, c[1]));
+          dl.appendChild(row);
+        });
+        content.appendChild(dl);
+      }
+      if (links.length) {
+        var buttons = el('div', 'body-links');
+        links.forEach(function (l) {
+          var a = el('a', 'pill', l.label);
+          a.href = Site.url(l.url);
+          if (/^https?:/.test(l.url)) { a.target = '_blank'; a.rel = 'noopener'; }
+          buttons.appendChild(a);
+        });
+        content.appendChild(buttons);
+      }
+      body.appendChild(content);
       page.appendChild(body);
     }
 
+    // the rest of the pictures, in rows
+    if (stills.length) {
+      var gallery = el('div', 'wrap gallery');
+      galleryRows(stills).forEach(function (row) {
+        var line = el('div', 'gallery-row');
+        row.items.forEach(function (img) {
+          var fig = figure(img);
+          fig.style.flex = Site.ratio(img.ratio) + ' 1 0';
+          line.appendChild(fig);
+        });
+        if (row.h > GALLERY.cap) {
+          line.style.maxWidth = 'calc(' + row.sum.toFixed(4) + ' * var(--cap-h) + ' + (row.items.length - 1) + ' * var(--s-3))';
+        }
+        gallery.appendChild(line);
+      });
+      page.appendChild(gallery);
+    }
+
+    // previous, all, next: within the same field
     if (same.length > 1) {
-      var nav = el('nav', 'detail-nav');
+      var nav = el('nav', 'wrap detail-nav');
       nav.setAttribute('aria-label', 'More projects');
+      var navRow = el('div', 'detail-nav-row');
       var prev = same[(j - 1 + same.length) % same.length];
       var next = same[(j + 1) % same.length];
-      var a1 = el('a', null, '← ' + prev.title); a1.href = link(prev);
-      var a2 = backLink(all, null, field);
-      var a3 = el('a', null, next.title + ' →'); a3.href = link(next);
-      nav.appendChild(a1); nav.appendChild(a2); nav.appendChild(a3);
+      var a1 = el('a', 'prev', '← ' + prev.title); a1.href = link(prev);
+      var a2 = backLink(all, 'all', field);
+      var a3 = el('a', 'next', next.title + ' →'); a3.href = link(next);
+      navRow.appendChild(a1); navRow.appendChild(a2); navRow.appendChild(a3);
+      nav.appendChild(navRow);
       page.appendChild(nav);
     }
     window.scrollTo(0, 0);
@@ -378,15 +505,15 @@
       name(h.querySelector('.meta'), 'meta');
       name(h.querySelector('h1 span'), 'title');
       name(h.querySelector('.summary'), 'summary');
-      var picture = page.querySelector('.video, .gallery-item .shot');
+      var picture = page.querySelector('.detail-lead .video, .detail-lead .shot');
       name(picture, 'picture');
       // the picture arriving from the grid is already on screen: no fade, no wait
       var still = picture && picture.querySelector('img');
       if (still) { still.loading = 'eager'; still.classList.remove('loading'); }
-      moving = [h, page.querySelector('.gallery-item')];
+      moving = [h, page.querySelector('.detail-lead')];
     }
     Site.reveal(Array.prototype.filter.call(
-      page.querySelectorAll('.detail-back, .detail-head, .gallery-item, .detail-body, .detail-nav'),
+      page.querySelectorAll('.detail-back, .detail-head, .detail-lead, .detail-body, .gallery-item, .detail-nav'),
       function (n) { return moving.indexOf(n) === -1; }));
   }
 
@@ -412,15 +539,9 @@
       if (!projects.length) return;
       if (list) {
         var shown = setupFilters(projects);
+        showYears(projects);
         renderList(shown(), true);
         if (restore) restore(); else settleHash();
-        var lastW = list.clientWidth, timer;
-        window.addEventListener('resize', function () {
-          clearTimeout(timer);
-          timer = setTimeout(function () {
-            if (list.clientWidth !== lastW) { lastW = list.clientWidth; renderList(shown()); }
-          }, 150);
-        });
       }
       if (page) {
         renderPage(projects);
