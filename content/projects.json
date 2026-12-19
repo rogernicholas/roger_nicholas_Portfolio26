@@ -610,39 +610,33 @@
       "body": [
         "An offline Android app for logging workouts. It lines up your next routine, shows last time’s sets while you lift and keeps warm-up sets apart.",
         "Progress shows up in a chart for each exercise, a calendar with your weekly bodyweight and an overview of workout length and calories. All data stays on the phone.",
-        "Largely vibe-coded with Claude Code."
+        "Vibe-coded in Claude Code and designed in Pen."
       ],
       "tech": "React Native · Expo · TypeScript · SQLite",
       "links": [],
       "images": [
         {
-          "src": "images/web/strongr-1.jpg",
-          "alt": "The start screen, with the next routine ready to go",
-          "ratio": "803 / 1600",
+          "src": "images/web/strongr-home.jpg",
+          "alt": "The home screen with this week and the next routine, Legs, ready to start",
+          "ratio": "824 / 1830",
           "caption": ""
         },
         {
-          "src": "images/web/strongr-2.jpg",
-          "alt": "Logging sets during a workout, with last time shown in grey",
-          "ratio": "803 / 1600",
+          "src": "images/web/strongr-workout.jpg",
+          "alt": "Logging sets during a workout, with last time’s sets beside today’s",
+          "ratio": "824 / 1830",
           "caption": ""
         },
         {
-          "src": "images/web/strongr-3.jpg",
-          "alt": "The calendar of workouts and weekly bodyweight",
-          "ratio": "803 / 1600",
+          "src": "images/web/strongr-progress.jpg",
+          "alt": "Progress for bench press, with a chart of the estimated one-rep max",
+          "ratio": "824 / 1830",
           "caption": ""
         },
         {
-          "src": "images/web/strongr-4.jpg",
-          "alt": "A progress chart for bench press",
-          "ratio": "803 / 1600",
-          "caption": ""
-        },
-        {
-          "src": "images/web/strongr-5.jpg",
-          "alt": "An overview of workouts, length and calories",
-          "ratio": "803 / 1600",
+          "src": "images/web/strongr-history.jpg",
+          "alt": "The month’s calendar of workouts and weekly bodyweight, with one day’s workout below",
+          "ratio": "824 / 1830",
           "caption": ""
         }
       ]
