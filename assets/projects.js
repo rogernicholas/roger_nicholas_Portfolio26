@@ -252,6 +252,22 @@
     also.hidden = !projects.length;
   }
 
+  // On phones the grid has two columns: wide tiles fill a row, the others sit in
+  // pairs. A tile that would be left alone in its row (before a wide one, or at
+  // the end) is marked "solo" so it fills the row too, instead of leaving a gap.
+  function markSolo() {
+    var open = null; // a narrow tile still waiting for a partner
+    Array.prototype.forEach.call(list.querySelectorAll('.tile'), function (t) {
+      if (t.classList.contains('wide')) {
+        if (open) open.classList.add('solo');
+        open = null;
+      } else {
+        open = open ? null : t;
+      }
+    });
+    if (open) open.classList.add('solo');
+  }
+
   // animate: tiles fade in as they come into view
   function renderList(projects, animate) {
     var more = projects.filter(function (p) { return !hasImages(p); });
@@ -261,6 +277,7 @@
     rowSizes(projects.length).forEach(function (size) {
       for (var i = 0; i < size; i++) list.appendChild(tile(projects[k++], size <= 2));
     });
+    markSolo();
     if (!projects.length && !more.length) {
       var none = el('p', 'load-error', 'Nothing here yet.');
       none.style.gridColumn = '1 / -1';

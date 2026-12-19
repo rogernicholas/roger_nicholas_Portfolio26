@@ -495,6 +495,16 @@ body::before { /* paints the band above the nav bar on phones with a notch */
   .hero-top { flex-direction: column; align-items: stretch; gap: var(--s-5); }
   .hero-painting { flex-basis: auto; width: min(100%, 42rem); }
 }
+/* phones: a tighter hero, so the painting and the strip come sooner */
+@media (max-width: 640px) {
+  .hero { gap: var(--s-5); padding-block: var(--s-4) var(--s-5); }
+  .hero-top { gap: var(--s-4); }
+  .hero-copy { gap: 2.4rem; }
+  .hero-intro { font-size: 1.6rem; }
+  .hero-actions .btn { flex: 1 1 0; justify-content: center; }
+  .hero-painting { width: min(100%, 30rem); }
+  .hero-caption { flex-direction: column; align-items: flex-start; gap: 0.4rem; }
+}
 
 /* the contact sheet: stills from the work on a strip drifting right */
 .sheet-strip { display: flex; flex-direction: column; gap: var(--s-3); }
@@ -644,9 +654,22 @@ body::before { /* paints the band above the nav bar on phones with a notch */
   .tile .shot, .tile.wide .shot { aspect-ratio: 4 / 3; }
   .tile.wide h3 { font-size: var(--t-card); }
 }
+/* phones: two columns, so the list is half as long. Wide tiles (and one left
+   alone in its row) fill the row; the others sit in pairs with a square picture,
+   a smaller title and no summary. */
 @media (max-width: 640px) {
-  .project-list { grid-template-columns: minmax(0, 1fr); row-gap: var(--s-5); }
-  .filters button { padding: 1rem 1.6rem; }
+  .project-list { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: var(--s-5) 1.6rem; }
+  .tile { gap: 1.2rem; }
+  .tile.wide, .tile.solo { grid-column: 1 / -1; }
+  .tile .shot { aspect-ratio: 1 / 1; }
+  .tile.wide .shot, .tile.solo .shot { aspect-ratio: 4 / 3; }
+  .tile-text { gap: 0.4rem; }
+  .tile-text .meta { font-size: 1.1rem; letter-spacing: 0.04em; }
+  .tile-text h3 { font-size: 1.8rem; }
+  .tile.wide h3, .tile.solo h3 { font-size: 2.2rem; }
+  .tile:not(.wide):not(.solo) .summary { display: none; }
+  .filters { gap: 0.8rem; }
+  .filters button { padding: 0.9rem 1.4rem; }
 }
 .load-error { color: var(--muted); text-align: center; }
 
@@ -711,6 +734,14 @@ body::before { /* paints the band above the nav bar on phones with a notch */
   .rows a { grid-template-columns: minmax(4.4rem, auto) minmax(0, 1fr) auto; row-gap: 0.4rem; }
   .rows p { grid-column: 2; grid-row: 2; }
   .rows .arrow { grid-column: 3; grid-row: 1 / span 2; }
+}
+/* phones: year and arrow on top, then the title and the line under it at full width */
+@media (max-width: 640px) {
+  .rows a { grid-template-columns: minmax(0, 1fr) auto; gap: 0.8rem var(--s-2); padding-block: 2.4rem; }
+  .rows .label { grid-column: 1; grid-row: 1; }
+  .rows .arrow { grid-column: 2; grid-row: 1; }
+  .rows h3 { grid-column: 1 / -1; grid-row: 2; font-size: 2.2rem; }
+  .rows p { grid-column: 1 / -1; grid-row: 3; }
 }
 
 /* ---------- Project page ---------- */
@@ -899,9 +930,12 @@ figcaption { color: var(--muted); font-size: 1.3rem; line-height: 1.5; text-wrap
   gap: 0.6rem;
   text-wrap: pretty;
 }
-.cv-list ul li { display: flex; gap: 1.2rem; }
-.cv-list ul li::before { content: "–"; color: var(--accent); }
+.cv-list ul li { position: relative; padding-left: 2.2rem; }  /* a link inside a line stays in the line */
+.cv-list ul li::before { content: "–"; position: absolute; left: 0; color: var(--accent); }
 @media (max-width: 640px) {
+  .cv-head { padding-block: var(--s-5) var(--s-6); }
+  .cv-section { padding-block: var(--s-5); }
+  .cv-list { gap: 2.8rem; }
   .cv-list > li { flex-direction: column; gap: 0.4rem; }
   .cv-list .label { flex-basis: auto; }
 }
