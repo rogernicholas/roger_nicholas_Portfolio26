@@ -28,11 +28,11 @@
   /* type: Bricolage Grotesque for titles and buttons, Fragment Mono for text */
   --f-display: "Bricolage Grotesque", "Helvetica Neue", Helvetica, Arial, sans-serif;
   --f-text: "Fragment Mono", "SFMono-Regular", Menlo, Consolas, monospace;
-  --t-footer: clamp(5.6rem, 8.9vw, 12.8rem);  /* "Let's work together." */
-  --t-page: clamp(5.2rem, 6.1vw, 8.8rem);     /* page titles: Projects, CV, a project */
-  --t-hero: clamp(4.4rem, 5.84vw, 8.4rem);    /* home headline */
-  --t-section: clamp(2.8rem, 2.5vw, 3.6rem);  /* section titles */
-  --t-card-wide: clamp(2.4rem, 2.2vw, 3.2rem);
+  --t-footer: clamp(4rem, 8.9vw, 12.8rem);  /* "Let's work together." */
+  --t-page: clamp(3.6rem, 6.1vw, 8.8rem);     /* page titles: Projects, CV, a project */
+  --t-hero: clamp(3.6rem, 5.84vw, 8.4rem);    /* home headline */
+  --t-section: clamp(2.4rem, 2.5vw, 3.6rem);  /* section titles */
+  --t-card-wide: clamp(2.2rem, 2.2vw, 3.2rem);
   --t-card: 2.4rem;
   --t-row: 2.6rem;                            /* "Also written" titles */
   --t-entry: 2.2rem;                          /* CV entries */
@@ -72,8 +72,17 @@
   --tile: #141418;
   color-scheme: dark;
 }
+/* Type grows with the screen (the clamps above) and settles on a phone scale
+   at the bottom: headlines about 36px, footer 40px, section titles 24px,
+   text never under 15px. */
 @media (max-width: 640px) {
-  :root { --s-7: 7.2rem; --s-8: 8.8rem; }
+  :root {
+    --s-7: 7.2rem; --s-8: 8.8rem;
+    --t-row: 2.2rem;
+    --t-entry: 1.9rem;
+    --t-lede: 1.7rem;
+    --t-intro: 1.6rem;
+  }
 }
 
 /* ---------- Base ---------- */
@@ -500,7 +509,6 @@ body::before { /* paints the band above the nav bar on phones with a notch */
   .hero { gap: var(--s-5); padding-block: var(--s-4) var(--s-5); }
   .hero-top { gap: var(--s-4); }
   .hero-copy { gap: 2.4rem; }
-  .hero-intro { font-size: 1.6rem; }
   .hero-actions .btn { flex: 1 1 0; justify-content: center; }
   .hero-painting { width: min(100%, 30rem); }
   .hero-caption { flex-direction: column; align-items: flex-start; gap: 0.4rem; }
@@ -740,7 +748,7 @@ body::before { /* paints the band above the nav bar on phones with a notch */
   .rows a { grid-template-columns: minmax(0, 1fr) auto; gap: 0.8rem var(--s-2); padding-block: 2.4rem; }
   .rows .label { grid-column: 1; grid-row: 1; }
   .rows .arrow { grid-column: 2; grid-row: 1; }
-  .rows h3 { grid-column: 1 / -1; grid-row: 2; font-size: 2.2rem; }
+  .rows h3 { grid-column: 1 / -1; grid-row: 2; }
   .rows p { grid-column: 1 / -1; grid-row: 3; }
 }
 
@@ -964,7 +972,7 @@ figcaption { color: var(--muted); font-size: 1.3rem; line-height: 1.5; text-wrap
   letter-spacing: -0.031em;
   line-height: 0.953;
 }
-.detail-page .foot-pitch h2 { font-size: clamp(5.2rem, 6.7vw, 9.6rem); }
+.detail-page .foot-pitch h2 { font-size: clamp(4rem, 6.7vw, 9.6rem); }
 .foot-actions { display: flex; flex-direction: column; align-items: flex-end; gap: 2rem; }
 .foot-actions .btn-solid:hover { opacity: 0.85; }
 .foot-ig { font-size: 1.6rem; line-height: 2.6rem; }
