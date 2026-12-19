@@ -19,10 +19,11 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,300..800&family=Fragment+Mono:ital@0;1&display=swap">
 <script>
   // light unless the visitor has switched to dark with the moon in the nav; set before the first paint
-  // the choice is kept in localStorage; window.name (kept by the tab from page to page) backs it up where storage is blocked
+  // light on every new visit, whatever the device prefers; dark only after the moon is tapped, and only for this visit
+  // (sessionStorage, with window.name as a backup where storage is blocked)
   (function () {
     var t = null;
-    try { t = localStorage.getItem('theme'); } catch (e) {}
+    try { localStorage.removeItem('theme'); t = sessionStorage.getItem('theme'); } catch (e) {}
     if (!t) t = (/(?:^|;)theme=(dark|light)/.exec(window.name || '') || [])[1];
     if (t === 'dark') document.documentElement.setAttribute('data-mode', 'dark');
   })();

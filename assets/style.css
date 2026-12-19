@@ -1,7 +1,7 @@
 /* Roger Nicholas portfolio
    Home, project pages and CV: a white page between a blue nav bar and a blue
    footer, with a blue hero on the home page. Dark mode (the moon in the nav)
-   turns the white page black with white text; the blue parts stay blue. The landing page uses the
+   turns the white page black with white text and the blue parts dark navy. The landing page uses the
    same white to green-blue page, to paint on. */
 
 /* ---------- Tokens ---------- */
@@ -62,6 +62,7 @@
   color-scheme: light;
 }
 :root[data-mode="dark"] {
+  --blue: #101A3F;     /* the blue bands turn dark navy */
   --bg: #000000;
   --bg-tint: #000000;  /* dark mode stays plain black */
   --text: #FFFFFF;
