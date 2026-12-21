@@ -642,6 +642,7 @@ body::before { /* paints the band above the nav bar on phones with a notch */
 .tile .shot { width: 100%; aspect-ratio: 104 / 75; }
 .tile.wide .shot { aspect-ratio: 16 / 11; }
 .tile .shot.tall img { object-position: center top; } /* a phone screen keeps its top */
+.shot.contain img { object-fit: contain; } /* a cover shown whole on its own tone ("fit": "contain") */
 /* on hover the picture grows a little inside its frame */
 .tile:hover { color: inherit; }
 .tile:hover .shot img { transform: scale(1.03); }

@@ -13,6 +13,7 @@ It does three things, and running it again is always safe:
    from tools/project-template.html. Each page carries its own title,
    summary and picture, so a link sent in a message or an application shows
    a proper preview.
+4. Writes sitemap.xml (every page, for Google) from the same list.
 
 Needs Python 3 with Pillow (pip install pillow).
 """
@@ -89,7 +90,7 @@ def images():
     changed = False
     projects = load('content/projects.json')
     for p in projects.get('projects', []):
-        for img in p.get('images', []):
+        for img in p.get('images', []) + ([p['cover']] if p.get('cover') else []):
             changed |= prepare(img)
     if changed:
         save('content/projects.json', projects)
@@ -146,10 +147,26 @@ def pages(projects):
         if name.endswith('.html') and name not in made:
             os.remove(path('projects/' + name))
             print('  removed projects/' + name)
+    return sorted(made)
+
+
+def sitemap(project_pages):
+    """sitemap.xml lists every page, so search engines find all of them."""
+    urls = [SITE, SITE + 'home.html', SITE + 'cv.html']
+    urls += [SITE + 'projects/' + name for name in project_pages]
+    xml = ('<?xml version="1.0" encoding="UTF-8"?>\n'
+           '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+           + ''.join('  <url><loc>%s</loc></url>\n' % html.escape(u) for u in urls)
+           + '</urlset>\n')
+    old = open(path('sitemap.xml'), encoding='utf-8').read() if os.path.exists(path('sitemap.xml')) else None
+    if xml != old:
+        with open(path('sitemap.xml'), 'w', encoding='utf-8') as f:
+            f.write(xml)
+        print('  wrote sitemap.xml')
 
 
 if __name__ == '__main__':
     os.chdir(ROOT)
-    pages(images())
+    sitemap(pages(images()))
     print('done')
     sys.exit(0)

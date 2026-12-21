@@ -33,6 +33,7 @@ window.Site = (function () {
     var box = el('div', 'shot');
     box.style.setProperty('--ratio', img.ratio || '4 / 5');
     if (img.tone) box.style.setProperty('--tone', img.tone);
+    if (img.fit === 'contain') box.classList.add('contain'); // shown whole, the tone fills the rest
     if (img.src) {
       var i = document.createElement('img');
       // a smaller copy for phones and ordinary screens (made by tools/build.py)

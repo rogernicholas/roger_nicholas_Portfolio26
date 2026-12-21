@@ -525,6 +525,14 @@
       ],
       "tech": "HTML · CSS · JavaScript",
       "links": [],
+      "cover": {
+        "src": "images/web/natalie-bergmann-cover.jpg",
+        "small": "images/web/natalie-bergmann-cover-1000.jpg",
+        "alt": "The website’s opening section, with a portrait",
+        "fit": "contain",
+        "tone": "#F1E8DC",
+        "ratio": "1720 / 1240"
+      },
       "images": [
         {
           "src": "images/web/natalie-bergmann-1.jpg",

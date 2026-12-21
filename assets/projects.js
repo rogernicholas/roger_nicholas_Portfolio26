@@ -212,7 +212,8 @@
   }
 
   function tile(p, wide) {
-    var img = (p.images || [])[0];
+    // a project can set its own "cover" for the grid; otherwise its first picture
+    var img = p.cover || (p.images || [])[0];
     var a = el('a', wide ? 'tile wide' : 'tile');
     a.href = link(p);
     var shot = Site.shot(img);
