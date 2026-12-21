@@ -371,6 +371,13 @@ body::before { /* paints the band above the nav bar on phones with a notch */
 /* wide screens show the links; phones get the Menu button instead */
 @media (max-width: 820px) { .nav-links { display: none; } .nav { gap: var(--s-2); } }
 @media (min-width: 821px) { #menu-open { display: none; } }
+/* small phones: a slimmer Menu pill, so the name, moon and Menu always fit on one line */
+@media (max-width: 400px) {
+  .site-header .pill { min-height: 4rem; padding: 0 1.6rem; }
+  .nav { gap: var(--s-2); }
+  .logo { font-size: 2rem; }
+  .hero-actions .btn { padding-inline: 1.4rem; font-size: 1.4rem; }
+}
 .site-header .pill, .menu .pill { min-height: 4.4rem; padding: 0 2rem; color: var(--on-blue); font-size: var(--t-text); }
 .site-header .pill:hover, .menu .pill:hover { background: var(--on-blue); border-color: var(--on-blue); color: var(--blue); opacity: 1; }
 
@@ -508,8 +515,27 @@ body::before { /* paints the band above the nav bar on phones with a notch */
 @media (max-width: 640px) {
   .hero { gap: var(--s-5); padding-block: var(--s-4) var(--s-5); }
   .hero-top { gap: var(--s-4); }
-  .hero-copy { gap: 2.4rem; }
-  .hero-actions .btn { flex: 1 1 0; justify-content: center; }
+  /* the copy reads top to bottom in steps: kicker on two clean lines, a headline
+     that fits the width, a smaller intro, then two buttons side by side.
+     Also holds up when the phone is set to larger text. */
+  .hero-copy { gap: 0; }
+  .hero-kicker { font-size: var(--t-small); letter-spacing: 0.07em; }
+  .hero-kicker span { display: block; }
+  .hero-kicker .sep { display: none; }
+  .hero h1 {
+    margin-top: 1.4rem;
+    font-size: clamp(2.6rem, 8.6vw, 3.6rem);
+    line-height: 1.05;
+    text-wrap: balance;
+  }
+  .hero-intro {
+    margin-top: 2rem;
+    font-size: 1.45rem;
+    line-height: 1.7;
+    color: var(--on-blue-80);
+  }
+  .hero-actions { margin-top: 2.8rem; gap: 1.2rem; }
+  .hero-actions .btn { min-height: 4.4rem; padding: 1rem 1.8rem; font-size: 1.5rem; }
   .hero-painting { width: min(100%, 30rem); }
   .hero-caption { flex-direction: column; align-items: flex-start; gap: 0.4rem; }
 }
