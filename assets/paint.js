@@ -96,10 +96,10 @@
 
   // throw paint from (x, y) at angle a; it comes to rest about d px away as a
   // bead of radius r. root is how thick the paint is where it leaves.
-  function strand(x, y, a, d, r, root, joined) {
+  function strand(x, y, a, d, r, root) {
     if (strands.length >= MAX_MOVING) return;
     strands.push({
-      x: x, y: y, a: a, d: d, r: r, root: root, joined: joined,
+      x: x, y: y, a: a, d: d, r: r, root: root,
       bend: (Math.random() - 0.5) * d * 0.3,
       sag: d * 0.1,
       age: 0,
@@ -111,17 +111,16 @@
     wake();
   }
 
-  // the brush hitting the paper: a blob that spreads and pushes out short
-  // fingers, some still joined to it, some breaking off as beads
+  // the brush hitting the paper: a blob that spreads and pushes out two or
+  // three short fingers, which break off as beads
   function landing(x, y, size) {
     spread(x, y, size);
-    var n = 4 + Math.floor(Math.random() * 4);
+    var n = 2 + Math.floor(Math.random() * 2);
     var turn = Math.random() * 6;
     for (var i = 0; i < n; i++) {
       var a = turn + (i + Math.random() * 0.8) / n * Math.PI * 2;
-      var joined = Math.random() < 0.4;
-      var d = size * (joined ? 1.1 + Math.random() * 0.5 : 1.7 + Math.random() * Math.random() * 2.6);
-      strand(x, y, a, d, size * (0.13 + Math.random() * 0.2), size * 0.5, joined);
+      var d = size * (1.6 + Math.random() * 0.8);
+      strand(x, y, a, d, size * (0.13 + Math.random() * 0.2), size * 0.5);
     }
   }
 
@@ -129,12 +128,12 @@
   // faster the move the further and the more of it
   function fling(x, y, dx, dy, speed, w) {
     var ang = Math.atan2(dy, dx);
-    var n = Math.min(7, Math.round(2 + speed * 1.2 + Math.random() * 2));
-    var reach = Math.min(130, 24 + speed * 30);
+    var n = Math.min(3, Math.round(1 + speed * 0.5 + Math.random() * 0.6));
+    var reach = Math.min(70, 16 + speed * 18);
     for (var i = 0; i < n; i++) {
       var far = Math.random();
-      var r = 2.2 + Math.random() * Math.random() * 6 * (1 - far * 0.5);
-      strand(x, y, ang + (Math.random() - 0.5) * 1.1, 14 + far * reach, r, w * 0.45, false);
+      var r = 2.6 + Math.random() * Math.random() * 5 * (1 - far * 0.5);
+      strand(x, y, ang + (Math.random() - 0.5) * 0.7, 14 + far * reach, r, w * 0.45);
     }
   }
 
@@ -145,8 +144,8 @@
     var cos = Math.cos(s.a), sin = Math.sin(s.a);
     var len = s.d * go;
     var r = s.r * (0.75 + 0.25 * go);
-    var off = s.joined ? 0 : ease((t - s.snap) / 0.45);  // 0 whole, 1 pulled back
-    var neck = Math.min(s.root, r) * (s.joined ? 0.85 - 0.3 * go : 0.9 - 0.5 * go);
+    var off = ease((t - s.snap) / 0.45);  // 0 whole, 1 pulled back
+    var neck = Math.min(s.root, r) * (0.9 - 0.5 * go);
 
     function at(u) {
       var l = len * u, side = s.bend * go * u * u;
@@ -186,7 +185,6 @@
     }
     var head = at(1);
     splat(c, head[0], head[1], r, s.k);
-    return head;
   }
 
   function flow(ms) {
@@ -203,9 +201,7 @@
     strands = strands.filter(function (s) {
       s.age = Math.min(s.dur, s.age + ms);
       var done = s.age >= s.dur;
-      var head = drawStrand(done ? ctx : live, s);
-      // now and then a heavy bead runs a little
-      if (done && s.r > 3 && Math.random() < 0.12) addDrip(head[0], head[1], s.r * 0.5);
+      drawStrand(done ? ctx : live, s);
       return !done;
     });
   }
@@ -317,22 +313,17 @@
       var dt = Math.max(1, ev.timeStamp - vel.t);
       var vx = (p.x - last.x) / dt, vy = (p.y - last.y) / dt;
       // a sharp turn at speed throws paint off the brush, like a flick of the wrist
-      var turn = vel.speed > 0.6 && (vx * vel.x + vy * vel.y) < 0.2 * vel.speed * Math.hypot(vx, vy);
+      var turn = vel.speed > 1.1 && (vx * vel.x + vy * vel.y) < 0.2 * vel.speed * Math.hypot(vx, vy);
       var oldX = vel.x, oldY = vel.y, oldSpeed = vel.speed;
       vel.x += (vx - vel.x) * 0.4;
       vel.y += (vy - vel.y) * 0.4;
       vel.speed = Math.hypot(vel.x, vel.y);
       vel.t = ev.timeStamp;
-      if (ev.timeStamp - lastFling > 90) {
-        if (turn) {
-          // from the painted corner, which the smoothing rounds off a little
-          var pre = pts[pts.length - 2] || last;
-          fling((pre.x + 6 * last.x + p.x) / 8, (pre.y + 6 * last.y + p.y) / 8, oldX, oldY, oldSpeed, width);
-          lastFling = ev.timeStamp;
-        } else if (vel.speed > 2.2 && Math.random() < 0.08) {
-          fling((last.x + p.x) / 2, (last.y + p.y) / 2, vel.x, vel.y, vel.speed * 0.5, width);
-          lastFling = ev.timeStamp;
-        }
+      if (turn && ev.timeStamp - lastFling > 400) {
+        // from the painted corner, which the smoothing rounds off a little
+        var pre = pts[pts.length - 2] || last;
+        fling((pre.x + 6 * last.x + p.x) / 8, (pre.y + 6 * last.y + p.y) / 8, oldX, oldY, oldSpeed, width);
+        lastFling = ev.timeStamp;
       }
       // slow hand = fat, wet stroke; fast hand = thin, stretched stroke
       var target = Math.max(4, 20 - dist * 0.7);
@@ -364,9 +355,9 @@
     ctx.stroke();
     blob(p.x, p.y, width * 0.6);
     // lifted while still moving: the brush flicks its paint on ahead
-    if (vel.speed > 0.9 && performance.now() - vel.t < 80) fling(p.x, p.y, vel.x, vel.y, vel.speed, width);
+    if (vel.speed > 1.1 && performance.now() - vel.t < 80) fling(p.x, p.y, vel.x, vel.y, vel.speed, width);
     // the paint left on the brush runs off where it was lifted
-    var n = Math.random() < 0.4 ? 1 : 0;
+    var n = Math.random() < 0.2 ? 1 : 0;
     for (var i = 0; i < n; i++) {
       addDrip(p.x + (Math.random() - 0.5) * width * 0.6, p.y + width * 0.3, width * (0.2 + Math.random() * 0.12));
     }
