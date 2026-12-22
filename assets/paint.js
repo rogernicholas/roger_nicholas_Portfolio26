@@ -22,6 +22,9 @@
   var running = false;
   var vel = { x: 0, y: 0, t: 0, speed: 0 }; // smoothed brush motion, px per ms
   var lastFling = 0;
+  var along = 0;     // length of the stroke so far
+  var sunk = null;   // last point along it that was left to sag
+  var phase = 0;
 
   function fit() {
     var r = canvas.getBoundingClientRect();
@@ -61,14 +64,15 @@
     ctx.fill();
   }
 
-  // a soft, uneven round of paint: a few gentle lobes joined by smooth curves
-  function splat(c, x, y, r, k) {
-    var n = 12, xs = [], ys = [];
+  // a soft, uneven round of paint: a few gentle lobes joined by smooth curves.
+  // droop is how far gravity has pulled its lower side down, like a pear.
+  function splat(c, x, y, r, k, droop) {
+    var n = 16, xs = [], ys = [];
     for (var i = 0; i < n; i++) {
       var a = (i / n) * Math.PI * 2;
-      var rr = r * (1 + 0.1 * Math.sin(a * 2 + k) + 0.07 * Math.sin(a * 3 + k * 1.7));
+      var rr = r * (1 + 0.08 * Math.sin(a * 2 + k) + 0.05 * Math.sin(a * 3 + k * 1.7));
       xs.push(x + Math.cos(a) * rr);
-      ys.push(y + Math.sin(a) * rr);
+      ys.push(y + Math.sin(a) * rr + (droop || 0) * Math.pow((1 + Math.sin(a)) / 2, 1.6));
     }
     c.beginPath();
     c.moveTo((xs[n - 1] + xs[0]) / 2, (ys[n - 1] + ys[0]) / 2);
@@ -83,15 +87,46 @@
   // Splashes move like thick paint. While they move they live on their own layer,
   // redrawn every frame, so a string of paint can thin, snap and pull back into a
   // bead. Once still, they are painted onto the sheet for good.
-  var spreads = [];  // blobs still spreading
+  // Gravity pulls on all of it, and by weight: small beads stick where they land,
+  // bigger ones and thick strokes sag, and the heaviest paint runs.
+  var blobs = [];    // paint that has landed and is still spreading or sagging
   var strands = [];  // paint in flight
+  var sags = [];     // the wet lower edge of thick strokes
   var MAX_MOVING = 90;
 
   function ease(t) { t = Math.min(1, Math.max(0, t)); return 1 - Math.pow(1 - t, 3); }
 
-  function spread(x, y, r) {
-    spreads.push({ x: x, y: y, r: r, age: 0, dur: 900, k: Math.random() * 6 });
+  function smooth(t) { t = Math.min(1, Math.max(0, t)); return t * t * (3 - 2 * t); }
+
+  // from: how far it has already spread when it lands (1 = fully)
+  function land(x, y, r, from, k) {
+    blobs.push({
+      x: x, y: y, r: r, from: from, k: k, age: 0,
+      dur: 1100 + r * 60,
+      droop: r * Math.min(0.75, 0.12 + r * 0.045) * (0.8 + Math.random() * 0.4)
+    });
     wake();
+  }
+
+  // A thick stroke creeps down after it is laid, more in some places than
+  // others, so its lower edge ends up softly uneven. from and to are points
+  // along it: { x, y, h: half its width, d: how far it will sink there }.
+  function addSag(from, to) {
+    sags.push({ from: from, to: to, age: 0 });
+    wake();
+  }
+
+  function sink(p, h, along) {
+    var wave = (2 + Math.sin(along / 19 + phase) + Math.sin(along / 43 + phase * 2)) / 4;
+    return { x: p.x, y: p.y, h: h, d: h * h * 0.085 * (0.1 + wave * wave) };
+  }
+
+  function drawSag(c, g, t) {
+    c.lineWidth = g.from.h + g.to.h;
+    c.beginPath();
+    c.moveTo(g.from.x, g.from.y + g.from.d * t);
+    c.lineTo(g.to.x, g.to.y + g.to.d * t);
+    c.stroke();
   }
 
   // throw paint from (x, y) at angle a; it comes to rest about d px away as a
@@ -100,8 +135,8 @@
     if (strands.length >= MAX_MOVING) return;
     strands.push({
       x: x, y: y, a: a, d: d, r: r, root: root,
-      bend: (Math.random() - 0.5) * d * 0.3,
-      sag: d * 0.1,
+      bend: (Math.random() - 0.5) * d * 0.15,
+      drop: 7 + d * 0.38,                // how far it falls on the way
       age: 0,
       dur: 700 + d * 4 + Math.random() * 160,
       snap: 0.3 + Math.random() * 0.2,   // when the string breaks, as a share of dur
@@ -114,7 +149,7 @@
   // the brush hitting the paper: a blob that spreads and pushes out two or
   // three short fingers, which break off as beads
   function landing(x, y, size) {
-    spread(x, y, size);
+    land(x, y, size, 0.5, Math.random() * 6);
     var n = 2 + Math.floor(Math.random() * 2);
     var turn = Math.random() * 6;
     for (var i = 0; i < n; i++) {
@@ -140,7 +175,8 @@
   // one piece of paint in flight, drawn as a single smooth outline
   function drawStrand(c, s) {
     var t = s.age / s.dur;
-    var go = ease(t);
+    var go = ease(t);      // the throw: fast, then dragging to a stop
+    var fall = smooth(t);  // gravity: slow to take hold, then winning
     var cos = Math.cos(s.a), sin = Math.sin(s.a);
     var len = s.d * go;
     var r = s.r * (0.75 + 0.25 * go);
@@ -149,7 +185,7 @@
 
     function at(u) {
       var l = len * u, side = s.bend * go * u * u;
-      return [s.x + cos * l - sin * side, s.y + sin * l + cos * side + s.sag * go * u * u];
+      return [s.x + cos * l - sin * side, s.y + sin * l + cos * side + s.drop * fall * (u * u + 0.5 * u * (1 - u))];
     }
     function piece(from, to, tipFrom, tipTo) {
       var n = 22, left = [], right = [];
@@ -185,6 +221,7 @@
     }
     var head = at(1);
     splat(c, head[0], head[1], r, s.k);
+    return head;
   }
 
   function flow(ms) {
@@ -192,16 +229,23 @@
     live.clearRect(0, 0, layer.width, layer.height);
     setup(live);
     setup(ctx);
-    spreads = spreads.filter(function (b) {
-      b.age += ms;
-      var done = b.age >= b.dur;
-      splat(done ? ctx : live, b.x, b.y, b.r * (0.5 + 0.5 * ease(b.age / b.dur)), b.k);
+    sags = sags.filter(function (g) {
+      g.age += ms;
+      var t = g.age / 1900, done = t >= 1;
+      drawSag(done ? ctx : live, g, smooth(t));
       return !done;
     });
     strands = strands.filter(function (s) {
       s.age = Math.min(s.dur, s.age + ms);
       var done = s.age >= s.dur;
-      drawStrand(done ? ctx : live, s);
+      var head = drawStrand(live, s);
+      if (done) land(head[0], head[1], s.r, 1, s.k);
+      return !done;
+    });
+    blobs = blobs.filter(function (b) {
+      b.age += ms;
+      var t = b.age / b.dur, done = t >= 1;
+      splat(done ? ctx : live, b.x, b.y, b.r * (b.from + (1 - b.from) * ease(t * 1.3)), b.k, b.droop * smooth(t));
       return !done;
     });
   }
@@ -210,48 +254,48 @@
     drips.push({
       x: x, y: y, k: Math.random() * 6,
       r: Math.max(1.6, size),        // half the drip's width
-      v: 0.4 + Math.random() * 0.6,  // px per frame
+      v: 0,                          // px per 60th of a second
       paint: 12 + size * 6 + Math.random() * 40 // how far it can run
     });
     wake();
   }
 
-  function busy() { return drips.length || spreads.length || strands.length; }
+  function busy() { return drips.length || blobs.length || strands.length || sags.length; }
 
   function wake() {
     if (reduce) {
       // no motion: let everything settle at once
       if (running) return;
       running = true;
-      for (var g = 0; g < 2000 && busy(); g++) { flow(16); tick(); }
+      for (var g = 0; g < 2000 && busy(); g++) { flow(16); tick(16); }
       running = false;
       return;
     }
     if (!running) { running = true; requestAnimationFrame(loop); }
   }
 
-  function tick() {
-    setup(ctx);
-    for (var i = drips.length - 1; i >= 0; i--) {
-      var d = drips[i];
-      var ny = d.y + d.v;
-      var nx = d.x + Math.sin(d.y * 0.05 + d.k) * 0.05; // a slight, smooth wander
-      ctx.lineWidth = d.r * 2;
+  // A run: a heavy bead hangs, lets go, gathers speed, and slows as it leaves
+  // its paint behind in the trail. The heavier the bead, the faster it falls.
+  function tick(ms) {
+    var f = ms / 16;
+    drips = drips.filter(function (d) {
+      var left = Math.min(1, d.paint / 28);
+      d.v += ((0.2 + d.r * d.r * 0.09) * left - d.v) * Math.min(1, 0.045 * f);
+      var step = Math.max(0.04, d.v) * f;
+      var nx = d.x + Math.sin(d.y * 0.05 + d.k) * 0.06 * step;
+      ctx.lineWidth = d.r * (1.35 + 0.35 * left);
       ctx.beginPath();
       ctx.moveTo(d.x, d.y);
-      ctx.lineTo(nx, ny);
+      ctx.lineTo(nx, d.y + step);
       ctx.stroke();
-      d.paint -= d.v;
       d.x = nx;
-      d.y = ny;
-      // runs faster while heavy, then slows and thins as it empties
-      d.v = Math.min(3, d.v * 1.015 + 0.01) * (d.paint < 30 ? 0.94 : 1);
-      d.r = Math.max(0.9, d.r * 0.9985);
-      if (d.paint <= 0 || d.v < 0.08) {
-        splat(ctx, d.x, d.y, d.r * 1.45, d.y); // bead at the end of the run
-        drips.splice(i, 1);
-      }
-    }
+      d.y += step;
+      d.paint -= step;
+      d.r = Math.max(0.9, d.r * (1 - 0.0012 * f));
+      var done = d.paint < 1;
+      splat(done ? ctx : live, d.x, d.y, d.r * 1.12, d.k, d.r * 0.7);
+      return !done;
+    });
   }
 
   var before = 0;
@@ -260,7 +304,7 @@
     var ms = before ? Math.min(40, now - before) : 16;
     before = now;
     flow(ms);
-    tick();
+    tick(ms);
     if (busy()) requestAnimationFrame(loop);
     else { running = false; before = 0; }
   }
@@ -295,6 +339,9 @@
     pts = [p, p];
     width = 12;
     pool = 0;
+    along = 0;
+    sunk = null;
+    phase = Math.random() * 6;
     vel = { x: 0, y: 0, t: e.timeStamp, speed: 0 };
     landing(p.x, p.y, 11 + Math.random() * 6);
   });
@@ -331,6 +378,15 @@
       pts.push(p);
       if (pts.length > 3) pts.shift();
       segment(pts[0], pts[1], pts[2] || p, prevW, width);
+
+      along += dist;
+      if (pts.length > 2 && (!sunk || along - sunk.along > 5)) {
+        var on = { x: (pts[0].x + 6 * pts[1].x + pts[2].x) / 8, y: (pts[0].y + 6 * pts[1].y + pts[2].y) / 8 };
+        var next = sink(on, width / 2, along);
+        next.along = along;
+        if (sunk && width > 7) addSag(sunk, next);
+        sunk = next;
+      }
 
       pool += Math.max(0, 4 - dist) * 0.025;
       if (pool > 1 && Math.random() < 0.25) {
